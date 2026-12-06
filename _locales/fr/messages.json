@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "AriAdblock — Bloque pubs, YouTube & cookies",
+    "description": "Nom de l'extension"
+  },
+  "extDescription": {
+    "message": "Bloque toutes les publicités (y compris sur YouTube), les demandes de consentement aux cookies, de façon performante et simple.",
+    "description": "Description de l'extension"
+  }
+}

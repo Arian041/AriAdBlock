@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AriAdblock</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <img src="../icons/icon48.png" alt="" class="logo" />
+    <div>
+      <h1>AriAdblock</h1>
+      <p class="subtitle">Blocage pubs · YouTube · cookies</p>
+    </div>
+    <label class="switch" title="Activer / désactiver l'extension">
+      <input type="checkbox" id="masterToggle" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="site-row">
+    <div class="site-info">
+      <span class="site-label">Site actuel</span>
+      <span class="site-name" id="siteName">—</span>
+    </div>
+    <button id="siteToggle" class="btn">Bloqué</button>
+  </section>
+
+  <section class="toggles">
+    <label class="toggle-row">
+      <span>🚫 Publicités</span>
+      <input type="checkbox" id="adsToggle" class="check" />
+    </label>
+    <label class="toggle-row">
+      <span>🍪 Consentement cookies</span>
+      <input type="checkbox" id="cookiesToggle" class="check" />
+    </label>
+    <label class="toggle-row">
+      <span>▶️ YouTube (pubs vidéo)</span>
+      <input type="checkbox" id="ytToggle" class="check" />
+    </label>
+    <label class="toggle-row">
+      <span>💰 Segments sponsorisés (SponsorBlock)</span>
+      <input type="checkbox" id="sponsorToggle" class="check" />
+    </label>
+    <label class="toggle-row">
+      <span>🔀 Redirects & interstitiels</span>
+      <input type="checkbox" id="redirectToggle" class="check" />
+    </label>
+  </section>
+
+  <section class="stats">
+    <h2>Sur cette page</h2>
+    <div class="stat-grid">
+      <div class="stat"><span class="num" id="statAds">0</span><span class="lbl">pubs bloquées</span></div>
+      <div class="stat"><span class="num" id="statCookies">0</span><span class="lbl">cookies refusés</span></div>
+      <div class="stat"><span class="num" id="statYt">0</span><span class="lbl">pubs YT sautées</span></div>
+      <div class="stat"><span class="num" id="statRedirects">0</span><span class="lbl">redirects sautés</span></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <button id="reloadBtn" class="btn btn-secondary">Recharger la page</button>
+    <div class="footer-row">
+      <button id="pickerBtn" class="btn btn-secondary">🎯 Bloquer un élément</button>
+      <button id="optionsBtn" class="btn btn-secondary">⚙️ Options</button>
+    </div>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
