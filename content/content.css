@@ -1,0 +1,32 @@
+/* AriAdblock — règles cosmétiques de base (le reste est injecté dynamiquement) */
+.ariadblock-hidden {
+  display: none !important;
+}
+
+/* YouTube : masque les couches publicitaires natives
+   (garde-fou : jamais un élément contenant une vidéo, pour éviter l'écran noir) */
+.ytp-ad-module:not(:has(video)),
+.ytp-ad-overlay-container:not(:has(video)),
+.video-ads:not(:has(video)),
+.ytp-ad-player-overlay:not(:has(video)),
+#masthead-ad:not(:has(video)),
+ytd-ad-slot-renderer:not(:has(video)),
+ytd-promoted-shelf-renderer:not(:has(video)),
+ytd-promoted-video-renderer:not(:has(video)),
+ytd-video-masthead-ad-v3-renderer:not(:has(video)) {
+  display: none !important;
+}
+
+/* Curseur de pub restant */
+.ytp-ad-duration-remainder,
+.ytp-ad-preview-container {
+  display: none !important;
+}
+
+/* Dialogues YouTube agaçants (connexion, confirmation « not a bot ») */
+ytd-popup-container,
+tp-yt-paper-dialog,
+ytd-dialog-manager,
+yt-confirm-dialog-renderer {
+  display: none !important;
+}

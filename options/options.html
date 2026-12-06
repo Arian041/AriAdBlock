@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>AriAdblock — Options</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="" />
+    <div>
+      <h1>AriAdblock — Options</h1>
+      <p class="sub">Statistiques, sites autorisés, filtres personnalisés, listes de filtres</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>📊 Statistiques globales</h2>
+    <div class="stat-grid" id="totals">
+      <div class="stat"><span class="num" id="tAds">0</span><span class="lbl">pubs bloquées</span></div>
+      <div class="stat"><span class="num" id="tCookies">0</span><span class="lbl">cookies refusés</span></div>
+      <div class="stat"><span class="num" id="tYt">0</span><span class="lbl">pubs/sponsors YT sautés</span></div>
+      <div class="stat"><span class="num" id="tRedirects">0</span><span class="lbl">redirects sautés</span></div>
+    </div>
+    <button id="resetTotals" class="btn small">Réinitialiser les compteurs</button>
+  </section>
+
+  <section>
+    <h2>🌐 Sites autorisés (bloqueur désactivé)</h2>
+    <ul id="siteList" class="list"></ul>
+    <p class="hint" id="noSites">Aucun site autorisé pour le moment.</p>
+  </section>
+
+  <section>
+    <h2>🎯 Filtres personnalisés (par site)</h2>
+    <div id="filterList"></div>
+    <p class="hint" id="noFilters">Aucun filtre perso. Ouvrez la popup sur une page → « Bloquer un élément ».</p>
+  </section>
+
+  <section>
+    <h2>📜 Listes de filtres externes (EasyList + EasyPrivacy)</h2>
+    <p class="hint">Mise à jour automatique toutes les 24 h. Dernier chargement : <span id="easyUpdated">jamais</span>.</p>
+    <p class="hint"><span id="easyCount">—</span> règles réseau dynamiques actives.</p>
+    <button id="updateEasy" class="btn">Mettre à jour maintenant</button>
+  </section>
+
+  <script src="options.js"></script>
+</body>
+</html>

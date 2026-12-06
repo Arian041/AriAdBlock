@@ -1,0 +1,316 @@
+/* AriAdblock — service worker
+   - Gère la liste des sites où le blocage est désactivé (règles de session "allow")
+   - Agrège les statistiques de blocage envoyées par les content scripts
+   - Initialise les réglages par défaut à l'installation */
+"use strict";
+
+const DEFAULTS = {
+  enabled: true,
+  blockAds: true,
+  blockCookies: true,
+  blockYouTube: true,
+  blockRedirects: true,
+  blockSponsor: true,
+  disabledSites: []
+};
+
+const SESSION_RULE_BASE_ID = 100000;
+
+chrome.runtime.onInstalled.addListener(async () => {
+  const cur = await chrome.storage.sync.get(DEFAULTS);
+  await chrome.storage.sync.set({ ...DEFAULTS, ...cur });
+});
+
+// ---------- Règles de session : autoriser le trafic sur les sites désactivés ----------
+async function refreshSessionRules() {
+  const { disabledSites = [] } = await chrome.storage.sync.get("disabledSites");
+  const oldRules = await chrome.declarativeNetRequest.getSessionRules();
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: oldRules.map((r) => r.id)
+  });
+  const addRules = disabledSites.map((site, i) => ({
+    id: SESSION_RULE_BASE_ID + i,
+    priority: 10,
+    action: { type: "allowAllRequests" },
+    condition: { initiatorDomains: [site], resourceTypes: ["main_frame"] }
+      // allowAllRequests sur main_frame autorise toute la page et ses sous-ressources
+  }));
+  // Variante par domaine de ressource (certaines pages chargent depuis d'autres domaines)
+  const addRules2 = disabledSites.map((site, i) => ({
+    id: SESSION_RULE_BASE_ID + 5000 + i,
+    priority: 10,
+    action: { type: "allow" },
+    condition: { requestDomains: [site], resourceTypes: ["script", "image", "xmlhttprequest", "sub_frame", "stylesheet", "media", "font", "ping", "websocket"] }
+  }));
+  if (addRules.length) await chrome.declarativeNetRequest.updateSessionRules({ addRules: [...addRules, ...addRules2] });
+}
+
+// ---------- Activation des rulesets selon les réglages ----------
+async function refreshRulesets() {
+  const { blockRedirects = true, enabled = true } = await chrome.storage.sync.get(["blockRedirects", "enabled"]);
+  const enable = [];
+  const disable = [];
+  if (enabled) enable.push("ads_ruleset"); else disable.push("ads_ruleset");
+  if (enabled && blockRedirects) enable.push("redirect_ruleset"); else disable.push("redirect_ruleset");
+  await chrome.declarativeNetRequest.updateEnabledRulesets({
+    enableRulesetIds: enable,
+    disableRulesetIds: disable
+  });
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync") return;
+  if (changes.disabledSites) refreshSessionRules();
+  if (changes.blockRedirects || changes.enabled) refreshRulesets();
+});
+chrome.runtime.onStartup.addListener(() => {
+  refreshSessionRules();
+  refreshRulesets();
+});
+chrome.runtime.onInstalled.addListener(refreshRulesets);
+
+// ---------- Statistiques de blocage ----------
+// Les content scripts envoient {type:"ariadblock:count", tabId, ads, cookies, yt}
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === "ariadblock:count" && sender.tab) {
+    const tabId = sender.tab.id;
+    chrome.storage.session.get(["counts"]).then(({ counts = {} }) => {
+      const c = counts[tabId] || { ads: 0, cookies: 0, yt: 0, redirects: 0 };
+      c.ads += msg.ads || 0;
+      c.cookies += msg.cookies || 0;
+      c.yt += msg.yt || 0;
+      c.redirects += msg.redirects || 0;
+      counts[tabId] = c;
+      chrome.storage.session.set({ counts });
+    });
+    addTotals(msg.ads, msg.cookies, msg.yt, msg.redirects);
+    sendResponse({ ok: true });
+    return true;
+  }
+  if (msg && msg.type === "ariadblock:getCount") {
+    chrome.storage.session.get(["counts"]).then(({ counts = {} }) => {
+      sendResponse(counts[msg.tabId] || { ads: 0, cookies: 0, yt: 0, redirects: 0 });
+    });
+    return true; // réponse asynchrone
+  }
+});
+
+// Nettoyage des stats quand un onglet se ferme
+chrome.tabs.onRemoved.addListener((tabId) => {
+  chrome.storage.session.get(["counts"]).then(({ counts = {} }) => {
+    if (counts[tabId]) {
+      delete counts[tabId];
+      chrome.storage.session.set({ counts });
+    }
+  });
+});
+
+// ---------- Fermeture automatique des onglets pop-up de redirect ----------
+// Un site de streaming ouvre souvent la page de redirect dans un nouvel onglet
+// (window.open). Si cet onglet pointe vers un domaine redirecteur connu, on le ferme.
+const REDIRECT_HOSTS = [
+  "adf.ly", "adfoc.us", "adfocus.in", "linkvertise.com", "ouo.io", "ouo.press",
+  "shrinkme.io", "shrinkearn.com", "bc.vc", "shorte.st", "cutt.ly", "clk.sh",
+  "adflike.com", "gplinks.in", "link1s.com", "linkcents.com", "adbypass.org",
+  "lootlink.net", "tii.ai", "zegemo.com", "shortest.link", "earnlink.io",
+  "money-link.net", "cutyion.com", "idsly.net", "spaste.com", "pdis.net"
+];
+
+// Domaines publicitaires connus : les pop-ups (window.open) qui y landing sont fermés
+const AD_HOSTS = [
+  "nolatec.org", "popads.net", "popcash.net", "exoclick.com", "adsrvr.org",
+  "adsafeprotected.com", "moatads.com", "serving-sys.com", "ads.yieldmo.com",
+  "doubleclick.net", "googlesyndication.com", "adservice.google.com", "ads.twitch.tv"
+];
+
+async function isRedirectBlockingOn() {
+  const { enabled = true, blockRedirects = true } = await chrome.storage.sync.get(["enabled", "blockRedirects"]);
+  return enabled && blockRedirects;
+}
+
+const SUSPECT_DOMAIN = /(^|\.)(ads?|adserver|pop|popunder|click|redirect|tracker?|promo|banner|sponsor|adtech|yield|adcash|propeller)/i;
+
+// La fermeture AGRESSIVE de pop-ups cross-domain n'est appliquée que si la page
+// qui a ouvert l'onglet est un site de streaming / lecteur vidéo (sinon un clic
+// normal sur un résultat de recherche serait fermé à tort).
+const STREAMING_OPENER = /(anime|voe\.|earnvids|vidmoly|vidcloud|streamtape|dood|uptomega|voiranime|stream)/i;
+
+// Domaines de pop-ups LÉGITIMES (OAuth, paiement…) qu'on ne fermera jamais
+const POPUP_WHITELIST = [
+  "accounts.google.com", "google.com", "youtube.com", "facebook.com", "instagram.com",
+  "twitter.com", "x.com", "linkedin.com", "github.com", "apple.com", "icloud.com",
+  "paypal.com", "stripe.com", "discord.com", "discord.gg", "twitch.tv", "amazon.com",
+  "microsoft.com", "login.live.com", "reddit.com", "steamcommunity.com", "epicgames.com"
+];
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (!changeInfo.url || tab.openerTabId == null) return;
+  if (!(await isRedirectBlockingOn())) return;
+  try {
+    const h = new URL(changeInfo.url).hostname;
+    // Domaine connu pub/redirect…
+    const known = [...REDIRECT_HOSTS, ...AD_HOSTS].some((d) => h === d || h.endsWith("." + d));
+    let openerHost = "";
+    try {
+      const opener = await chrome.tabs.get(tab.openerTabId);
+      openerHost = opener.url ? new URL(opener.url).hostname : "";
+    } catch (e) { /* onglet ouvreur fermé entre-temps */ }
+    // …ou domaine au nom suspect…
+    const suspect = h !== openerHost && SUSPECT_DOMAIN.test(h);
+    // …ou pop-up cross-domain agressif UNIQUEMENT depuis un contexte streaming
+    // (lecteurs VOE/EarnVids qui redirigent via top.location vers des domaines
+    // changeants), jamais depuis une navigation classique — sauf whitelist
+    const whitelisted = POPUP_WHITELIST.some((d) => h === d || h.endsWith("." + d));
+    const aggressive = h !== openerHost && !whitelisted && STREAMING_OPENER.test(openerHost);
+    if (known || suspect || aggressive) chrome.tabs.remove(tabId).catch(() => {});
+  } catch (e) { /* URL invalide : on ignore */ }
+});
+
+// ---------- SponsorBlock via API hachée (privacy) ----------
+// Le content script envoie seulement le préfixe SHA-256 de l'ID vidéo ;
+// on compare le hash complet localement, aucun ID de vidéo ne sort en clair.
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function fetchSponsorSegments(videoID, categories) {
+  const hash = await sha256Hex(videoID);
+  const prefix = hash.slice(0, 4);
+  const url = `https://sponsor.ajay.app/api/skipSegments/${prefix}?categories=${encodeURIComponent(JSON.stringify(categories))}`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  // L'API hachée renvoie les candidats du préfixe ; on identifie la bonne vidéo
+  // localement par son videoID (le serveur n'a jamais reçu l'ID complet).
+  const match = data.find((v) => v.videoID === videoID) || data.find((v) => v.hash === hash);
+  if (!match || !Array.isArray(match.segments)) return [];
+  return match.segments
+    .filter((s) => Array.isArray(s.segment) && s.segment.length === 2 && (!s.actionType || s.actionType === "skip"))
+    .map((s) => ({ start: s.segment[0], end: s.segment[1], category: s.category }));
+}
+
+// ---------- Mise à jour EasyList / EasyPrivacy (règles dynamiques) ----------
+const EASYLIST_SOURCES = [
+  "https://easylist.to/easylist/easylist.txt",
+  "https://easylist.to/easylist/easyprivacy.txt"
+];
+const DYNAMIC_RULE_BASE = 200000;
+const MAX_DYNAMIC = 12000; // compromis couverture / perf (limite Chrome : 30 000)
+
+function parseNetworkRules(text) {
+  const rules = [];
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (!l || l.startsWith("!") || l.startsWith("[")) continue;
+    if (l.includes("##") || l.includes("#@#") || l.includes("#?#")) continue; // cosmétiques traités à part
+    // Règles simples type ||domaine.tld^ ou @@||… (on ignore les options complexes $)
+    if (/^\|\|[^/]*\^/.test(l) && !l.includes("$")) {
+      const m = /^\|\|([^/^]+)\^/.exec(l);
+      if (m) rules.push({ requestDomains: [m[1].toLowerCase()] });
+    }
+  }
+  return rules;
+}
+
+function parseGenericCosmetics(text) {
+  const sels = new Set();
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.includes("##")) continue;
+    if (line.includes("#@#") || line.includes("#?#")) continue;
+    const idx = line.indexOf("##");
+    const domainPart = line.slice(0, idx).trim();
+    if (domainPart) continue; // spécifique à un site : ignoré (on a le sélecteur d'éléments pour ça)
+    let sel = line.slice(idx + 2).trim();
+    if (!sel || sel.startsWith("^")) continue;
+    sels.add(sel);
+  }
+  return [...sels];
+}
+
+async function updateEasyLists() {
+  try {
+    const netRules = [];
+    const cosmetic = new Set();
+    for (const src of EASYLIST_SOURCES) {
+      const res = await fetch(src);
+      if (!res.ok) continue;
+      const text = await res.text();
+      for (const r of parseNetworkRules(text)) netRules.push(r);
+      for (const s of parseGenericCosmetics(text)) cosmetic.add(s);
+    }
+    // Règles dynamiques DNR (blocage réseau EasyList)
+    const old = await chrome.declarativeNetRequest.getDynamicRules();
+    const oldIds = old.filter((r) => r.id >= DYNAMIC_RULE_BASE).map((r) => r.id);
+    const addRules = netRules.slice(0, MAX_DYNAMIC).map((r, i) => ({
+      id: DYNAMIC_RULE_BASE + i,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        requestDomains: r.requestDomains,
+        resourceTypes: ["script", "image", "xmlhttprequest", "sub_frame", "ping", "media", "font", "websocket", "stylesheet"]
+      }
+    }));
+    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: oldIds, addRules });
+    await chrome.storage.local.set({
+      easylistCosmetic: [...cosmetic],
+      easylistUpdated: new Date().toISOString()
+    });
+    console.log(`[AriAdblock] EasyList: ${addRules.length} règles réseau, ${cosmetic.size} cosmétiques`);
+  } catch (e) {
+    console.warn("[AriAdblock] échec mise à jour EasyList:", e.message);
+  }
+}
+
+chrome.alarms.create("easylist-update", { periodInMinutes: 24 * 60 });
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "easylist-update") updateEasyLists();
+});
+chrome.runtime.onInstalled.addListener(updateEasyLists);
+chrome.runtime.onStartup.addListener(updateEasyLists);
+
+// ---------- Stats globales ----------
+async function addTotals(ads, cookies, yt, redirects) {
+  const t = await chrome.storage.sync.get("totals");
+  const tot = t.totals || { ads: 0, cookies: 0, yt: 0, redirects: 0, sponsors: 0 };
+  tot.ads += ads || 0; tot.cookies += cookies || 0; tot.yt += yt || 0; tot.redirects += redirects || 0;
+  await chrome.storage.sync.set({ totals: tot });
+}
+
+// ---------- Filtres personnalisés (sélecteur d'éléments) ----------
+// { "example.com": ["selector1", ...] }
+async function addCustomFilter(host, selector) {
+  const { customFilters = {} } = await chrome.storage.sync.get("customFilters");
+  const list = customFilters[host] || [];
+  if (!list.includes(selector)) list.push(selector);
+  customFilters[host] = list;
+  await chrome.storage.sync.set({ customFilters });
+}
+
+// ---------- Gestionnaire de messages ----------
+const extraHandler = (msg, sender, sendResponse) => {
+  if (msg && msg.type === "ari:sponsor") {
+    const cats = (msg.categories || ["sponsor"]);
+    fetchSponsorSegments(msg.videoID, cats).then(
+      (segments) => sendResponse({ segments }),
+      () => sendResponse({ segments: [] })
+    );
+    return true;
+  }
+  if (msg && msg.type === "ari:addFilter" && msg.host && msg.selector) {
+    addCustomFilter(msg.host, msg.selector).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (msg && msg.type === "ari:updateEasyList") {
+    updateEasyLists().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  return false;
+};
+
+// On chaîne le gestionnaire existant
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (extraHandler(msg, sender, sendResponse)) return true;
+  // les messages de stats continuent d'être traités par le listener principal
+});
