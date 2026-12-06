@@ -1,0 +1,28 @@
+# AriAdblock v1.0.0 — « Release inaugurale »
+
+Première version publique. Bloqueur de publicités, cookies, redirects et segments sponsorisés, en Manifest V3.
+
+## ✨ Fonctionnalités
+
+- 🚫 **Publicités** : 59 règles réseau statiques + EasyList/EasyPrivacy en règles dynamiques (mise à jour auto 24 h), filtrage cosmétique intelligent (protection des lecteurs vidéo, Shadow DOM, rôles ARIA, restauration auto).
+- ▶️ **YouTube** : saut des pubs vidéo (« Ignorer » auto, avance rapide), fermeture des dialogues (« Vous êtes déconnecté »), masquage des éléments sponsorisés.
+- 💰 **SponsorBlock** : saut automatique des segments sponsorisés par les vidéastes via l'API hachée (SHA-256, privacy) + marqueurs verts sur la barre de progression.
+- 🍪 **Cookies** : masquage des CMP majeurs, clic auto sur « Tout refuser » / « Essential cookies only », déblocage du scroll (html/body + wrappers).
+- 🔀 **Redirects & interstitiels** : 27 domaines de redirecteurs bloqués au réseau, pop-ups fermés (contextualisé streaming), `window.open` filtré, clics auto sur « Passer l'annonce ».
+- 📺 **Twitch** : détection des pubs SSAI → son coupé + badge visuel pendant la pub.
+- 🎯 **Sélecteur d'éléments** (mode pipette) pour créer ses propres filtres par site.
+- 📊 **Stats** par page et globales + page d'options (whitelist, filtres perso, gestion EasyList).
+
+## 📦 Installation
+
+1. Télécharger `AriAdblock-store.zip` dans les assets de cette release, le dézipper.
+2. `chrome://extensions/` → Mode développeur → « Charger l'extension non empaquetée » → sélectionner le dossier.
+3. Firefox : `about:debugging` → « Charger un module temporaire » → `manifest.json`.
+
+## 📱 Mobile
+
+Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3) via le même zip. Voir `PUBLICATION.md`.
+
+## 🗺️ Roadmap
+
+- Portage Firefox pour Android (MV2), version iOS Safari (Content Blocker), plus de catégories SponsorBlock.
