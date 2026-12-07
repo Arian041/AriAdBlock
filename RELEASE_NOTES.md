@@ -156,3 +156,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif (vu sur CineRegal)
 
 - **Page noire quand « Consentement cookies » est ON** : la détection textuelle des bandeaux (v1.1.17) masquait l'ancêtre « fixe plein écran » sans vérifier que c'est un vrai mur de consentement → sur CineRegal, la racine de l'appli était masquée → page noire. Désormais l'ancêtre n'est masqué que s'il a ≤ 4 enfants directs ET un texte de consentement (jamais la racine de l'appli).
+
+# AriAdblock v1.1.19
+
+## 🐛 Correctif (CineRegal toujours noir avec cookies ON)
+
+- Le **CSS cookies injecté** masquait d'un coup tous les `[class*="cookie"]` / `[class*="consent"]` — sur CineRegal, un conteneur de layout porte une telle classe → page noire. Désormais le CSS ne contient que les sélecteurs **spécifiques** (IDs de CMP connus), et les sélecteurs génériques ne sont appliqués qu'en JS avec une garde « ressemble à un bandeau » (jamais un conteneur plein écran avec +4 enfants, jamais avec une vidéo).

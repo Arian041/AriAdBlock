@@ -257,7 +257,7 @@
     cookieStyle = document.createElement("style");
     cookieStyle.id = "ariadblock-cookies";
     cookieStyle.textContent =
-      (F.cookieBannerSelectors || []).map(ci).join(",\n") + "{display:none !important;}\n" +
+      (F.cookieCssSelectors || F.cookieBannerSelectors || []).map(ci).join(",\n") + "{display:none !important;}\n" +
       // Anti-verrouillage de scroll des CMP, quoi qu'ils fassent (style ou classe)
       "html, body{overflow:auto !important; position:static !important; height:auto !important; top:auto !important;}\n" +
       "[class*=\"no-scroll\"], [class*=\"overflow-hidden\"], [class*=\"modal-open\"]" +
@@ -333,6 +333,15 @@
     for (const sel of sels) {
       document.querySelectorAll(sel).forEach((el) => {
         if (el.style.display === "none") return;
+        // Garde "ressemble à un bandeau" : jamais un conteneur d'appli
+        // (plein écran avec beaucoup d'enfants, ou contenant une vidéo)
+        if (!el.querySelector("video")) {
+          const r = el.getBoundingClientRect();
+          const bigApp = r.width >= window.innerWidth * 0.85 && r.height >= window.innerHeight * 0.85 && el.children.length > 4;
+          if (bigApp) return;
+        } else {
+          return;
+        }
         consentDetected = true;
         // On tente d'abord de cliquer sur "Tout refuser" à l'intérieur
         if (!el.dataset.ariHandled) {
