@@ -150,3 +150,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif (détecté en analysant la vraie page Twitch)
 
 - Le bandeau de consentement Twitch est une **boîte centrée** (pas un overlay plein écran) : la détection par sélecteurs ne le trouvait jamais. Nouvelle détection textuelle : le plus petit div au texte « cookies/consentement » **contenant un bouton « Rejeter »** → clic auto + masquage + masquage du voile fixe plein écran au-dessus. Fonctionne quel que soit le CMP.
+
+# AriAdblock v1.1.18
+
+## 🐛 Correctif (vu sur CineRegal)
+
+- **Page noire quand « Consentement cookies » est ON** : la détection textuelle des bandeaux (v1.1.17) masquait l'ancêtre « fixe plein écran » sans vérifier que c'est un vrai mur de consentement → sur CineRegal, la racine de l'appli était masquée → page noire. Désormais l'ancêtre n'est masqué que s'il a ≤ 4 enfants directs ET un texte de consentement (jamais la racine de l'appli).

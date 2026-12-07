@@ -419,14 +419,17 @@
         }
         best.dataset.ariOverlay = "1";
         best.style.setProperty("display", "none", "important");
-        // masque l'ancêtre fixe plein écran (voile) s'il existe
+        // masque l'ancêtre fixe plein écran (voile) UNIQUEMENT s'il ressemble à un
+        // vrai mur de consentement (peu d'enfants + texte cookies) — jamais la
+        // racine de l'appli, sinon la page entière devient noire (vu sur CineRegal).
         let p = best.parentElement;
         for (let i = 0; i < 6 && p && p !== document.body; i++) {
           const cs = getComputedStyle(p);
           const r = p.getBoundingClientRect();
-          if ((cs.position === "fixed" || cs.position === "absolute") &&
-              r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9 &&
-              !p.querySelector("video")) {
+          const isWall = (cs.position === "fixed" || cs.position === "absolute") &&
+            r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9 &&
+            !p.querySelector("video") && p.children.length <= 4 && CONSENT_RE.test(p.innerText || "");
+          if (isWall) {
             if (!p.dataset.ariBackdrop) {
               p.dataset.ariBackdrop = "1";
               p.style.setProperty("display", "none", "important");
