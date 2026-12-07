@@ -193,14 +193,14 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (known || suspect) {
       chrome.tabs.remove(tabId).catch(() => {});
     } else if (aggressive) {
-      // Délai de 2,5 s : laisse le portail (CineRegal, etc.) valider sa
+      // Délai de 1,2 s : laisse le portail (CineRegal, etc.) valider sa
       // progression « ouvrir une publicité » avant de fermer l'onglet pub.
       const urlAtOpen = changeInfo.url;
       setTimeout(() => {
         chrome.tabs.get(tabId).then((t) => {
           if (t && t.url === urlAtOpen) chrome.tabs.remove(tabId).catch(() => {});
         }).catch(() => {});
-      }, 2500);
+      }, 1200);
     }
   } catch (e) { /* URL invalide : on ignore */ }
 });

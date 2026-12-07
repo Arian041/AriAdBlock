@@ -95,3 +95,10 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Twitch écran noir (détection DOM)** : sur twitch.tv, le hook `window.open` (page-hook.js) n'est plus injecté — un `window.open` modifié est détectable par Twitch/IVS (`window.open.toString()`) et déclenchait l'écran anti-adblock. La protection Twitch reste 100 % réseau (domaines critiques autorisés + sonde + voile masqué + son coupé).
+
+# AriAdblock v1.1.10
+
+## 🐛 Correctifs
+
+- **Anime Sama — interface shadowbox** : la protection du lecteur traverse désormais les frontières du Shadow DOM (via `getRootNode().host`) lors de la remontée d'ancêtres → plus aucun contrôle du lecteur masqué.
+- **Anime Sama — redirects lents à fermer** : délais de fermeture des pop-ups pub ramenés à 1,2 s (hook page + background), la validation des portails type CineRegal se fait à l'ouverture du pop-up.

@@ -13,13 +13,18 @@
   // Calculé dynamiquement : YouTube est une SPA, le pathname change sans rechargement
   const isYouTubeWatch = () => isYouTube && /\/watch/.test(location.pathname);
 
-  // Hook monde MAIN : bloque window.open vers les domaines pub/redirect AVANT les scripts de la page
-  try {
-    const s = document.createElement("script");
-    s.src = chrome.runtime.getURL("lib/page-hook.js");
-    s.onload = () => s.remove();
-    (document.head || document.documentElement).appendChild(s);
-  } catch (e) { /* ignore */ }
+  // Hook monde MAIN : bloque window.open vers les domaines pub/redirect AVANT les scripts de la page.
+  // SAUF sur Twitch avec l'anti-détection active : un window.open modifié est détectable
+  // (window.open.toString()) et déclenche l'écran noir anti-adblock de Twitch.
+  const skipHookOnTwitch = isTwitch; // twitchProtect géré côté réseau ; ici on évite toute détection DOM
+  if (!skipHookOnTwitch) {
+    try {
+      const s = document.createElement("script");
+      s.src = chrome.runtime.getURL("lib/page-hook.js");
+      s.onload = () => s.remove();
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { /* ignore */ }
+  }
 
   // ---------- État lu depuis le stockage (une seule lecture, puis écoute des changements) ----------
   const state = {
@@ -104,12 +109,15 @@
       if (!root) {
         root = v.parentElement;
         while (
-          root && root.parentElement &&
+          root &&
           root !== document.body &&
           root.clientWidth < window.innerWidth * 0.95 &&
           root.clientHeight < window.innerHeight * 0.95
         ) {
-          root = root.parentElement;
+          // Traverse aussi les frontières du Shadow DOM (via le host)
+          const parent = root.parentElement || (root.getRootNode && root.getRootNode().host);
+          if (!parent) break;
+          root = parent;
         }
       }
       if (root) roots.push(root);
