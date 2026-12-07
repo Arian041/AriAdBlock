@@ -35,11 +35,12 @@
     blockRedirects: true,
     blockSponsor: true,
     twitchProtect: true,
+    debugLog: false,
     siteDisabled: false
   };
 
   chrome.storage.sync.get(
-    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, disabledSites: [] },
+    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, debugLog: false, disabledSites: [] },
     (cfg) => {
       state.enabled = cfg.enabled;
       state.blockAds = cfg.blockAds;
@@ -48,6 +49,7 @@
       state.blockRedirects = cfg.blockRedirects;
       state.blockSponsor = cfg.blockSponsor;
       state.twitchProtect = cfg.twitchProtect;
+      state.debugLog = cfg.debugLog;
       state.siteDisabled = (cfg.disabledSites || []).includes(host);
       applyState();
     }
@@ -56,7 +58,7 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     let dirty = false;
-    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor", "twitchProtect"]) {
+    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor", "twitchProtect", "debugLog"]) {
       if (changes[k]) { state[k] = changes[k].newValue; dirty = true; }
     }
     if (changes.disabledSites) {
@@ -206,6 +208,11 @@
       el.dataset.ariHidden = "1";
       el.style.setProperty("display", "none", "important");
       hiddenEls.push(el);
+      if (state.debugLog) {
+        console.info("[AriAdblock] masqué:", "<" + el.tagName.toLowerCase() + ">",
+          "id=" + (el.id || "-"), "class=" + (typeof el.className === "string" ? el.className.slice(0, 80) : ""),
+          "src=" + (el.currentSrc || el.src || "").slice(0, 80));
+      }
     });
   }
 

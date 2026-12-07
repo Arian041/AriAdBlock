@@ -72,6 +72,11 @@ async function loadEasyList() {
   $("easyCount").textContent = `${rules.length} règles dynamiques, ${(local.easylistCosmetic || []).length} filtres cosmétiques chargés`;
 }
 
+// Mode debug
+const dbg = $("debugToggle");
+chrome.storage.sync.get({ debugLog: false }).then(({ debugLog }) => { dbg.checked = debugLog; });
+dbg.onchange = () => chrome.storage.sync.set({ debugLog: dbg.checked });
+
 $("resetTotals").onclick = async () => {
   await chrome.storage.sync.set({ totals: { ads: 0, cookies: 0, yt: 0, redirects: 0 } });
   loadTotals();
