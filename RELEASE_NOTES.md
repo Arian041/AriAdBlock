@@ -162,3 +162,11 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif (CineRegal toujours noir avec cookies ON)
 
 - Le **CSS cookies injecté** masquait d'un coup tous les `[class*="cookie"]` / `[class*="consent"]` — sur CineRegal, un conteneur de layout porte une telle classe → page noire. Désormais le CSS ne contient que les sélecteurs **spécifiques** (IDs de CMP connus), et les sélecteurs génériques ne sont appliqués qu'en JS avec une garde « ressemble à un bandeau » (jamais un conteneur plein écran avec +4 enfants, jamais avec une vidéo).
+
+# AriAdblock v1.1.20
+
+## 🐛 Correctif : portail « Ouvrir une publicité » de CineRegal (clics « bizarres », onglets pub qui restent ouverts / chargent la page)
+
+- **Pop-ups same-domain avec chemin de portail** (`/redirect`, `/out`, `/pub`, `/click`…) : jusqu'ici, un portail servi par le même domaine que la page (CineRegal) n'était jamais fermé → l'onglet pub s'ouvrait, chargeait la page pub, et n'était fermé qu'après la redirection. Désormais : fermeture auto après **1,2 s** (le temps que le portail valide la progression « ouvrir une publicité »), dans `background.js` (onglet) ET dans `page-hook.js` (`window.close()` de secours).
+- **Portails de streaming** : la fermeture agressive cross-domain s'applique désormais aussi aux hôtes type `cineregal`, `cinem…`, `lecteur`, `player`, `vostfr` (regex `STREAMING_OPENER` élargie) → toute pub cross-domain ouverte depuis ces sites est fermée après 1,2 s, même si le domaine pub est inconnu.
+- Hors clic utilisateur, les `window.open` vers ces chemins de portail same-domain sont carrément **bloqués**.

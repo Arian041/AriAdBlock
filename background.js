@@ -161,7 +161,11 @@ const SUSPECT_DOMAIN = /(^|\.)(ads?|adserver|pop|popunder|click|redirect|tracker
 // La fermeture AGRESSIVE de pop-ups cross-domain n'est appliquée que si la page
 // qui a ouvert l'onglet est un site de streaming / lecteur vidéo (sinon un clic
 // normal sur un résultat de recherche serait fermé à tort).
-const STREAMING_OPENER = /(anime|voe\.|earnvids|vidmoly|vidcloud|streamtape|dood|uptomega|voiranime|stream)/i;
+const STREAMING_OPENER = /(anime|voe\.|earnvids|vidmoly|vidcloud|streamtape|dood|uptomega|voiranime|stream|regal|cinem|lecteur|player|vostfr)/i;
+
+// Chemin typique d'un portail de redirection servi par le MÊME domaine que la
+// page (CineRegal ouvre par ex. /redirect?... puis saute vers la pub).
+const REDIRECT_PATH = /\/(redirect|redir|out|go|link|click|pub|ads?|track|portal|advert|banner|sponsor|open)[/?=&]/i;
 
 // Domaines de pop-ups LÉGITIMES (OAuth, paiement…) qu'on ne fermera jamais
 const POPUP_WHITELIST = [
@@ -175,7 +179,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (!changeInfo.url || tab.openerTabId == null) return;
   if (!(await isRedirectBlockingOn())) return;
   try {
-    const h = new URL(changeInfo.url).hostname;
+    const u = new URL(changeInfo.url);
+    const h = u.hostname;
     // Domaine connu pub/redirect…
     const known = [...REDIRECT_HOSTS, ...AD_HOSTS].some((d) => h === d || h.endsWith("." + d));
     let openerHost = "";
@@ -190,9 +195,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     // changeants), jamais depuis une navigation classique — sauf whitelist
     const whitelisted = POPUP_WHITELIST.some((d) => h === d || h.endsWith("." + d));
     const aggressive = h !== openerHost && !whitelisted && STREAMING_OPENER.test(openerHost);
+    // Pop-up OUVERT SUR LE MÊME DOMAIN mais via un chemin de portail redirect
+    // (CineRegal, etc.) : on le laisse vivre 1,2 s pour valider la progression,
+    // puis on le ferme avant qu'il ne charge la page pub.
+    const sameHostRedirect = h === openerHost && REDIRECT_PATH.test(u.pathname);
     if (known || suspect) {
       chrome.tabs.remove(tabId).catch(() => {});
-    } else if (aggressive) {
+    } else if (aggressive || sameHostRedirect) {
       // Délai de 1,2 s : laisse le portail (CineRegal, etc.) valider sa
       // progression « ouvrir une publicité » avant de fermer l'onglet pub.
       const urlAtOpen = changeInfo.url;
