@@ -342,14 +342,19 @@
         }
         el.style.setProperty("display", "none", "important");
         el.removeAttribute("open");
-        // Masque aussi le conteneur plein écran parent (sinon il reste un voile
-        // sombre au-dessus de toute la page, ex. mur de consentement Twitch)
+        // Masque le conteneur plein écran UNIQUEMENT s'il ressemble vraiment à un
+        // mur de consentement (fixe/absolute, plein écran, peu d'enfants, texte
+        // cookies, pas de vidéo) — jamais la racine de l'appli (qui contient le
+        // bandeau mais aussi tout le site).
+        const CONSENT_TEXT = /cookie|consent|confidentialit|gdpr|donn[ée]es|privacy/i;
         let p = el.parentElement;
-        for (let i = 0; i < 6 && p && p !== document.body; i++) {
+        for (let i = 0; i < 4 && p && p !== document.body; i++) {
           const cs = getComputedStyle(p);
           const r = p.getBoundingClientRect();
           const fullScreen = r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9;
-          if ((cs.position === "fixed" || cs.position === "absolute") && fullScreen) {
+          const looksLikeWall = (cs.position === "fixed" || cs.position === "absolute") && fullScreen &&
+            !p.querySelector("video") && p.children.length <= 4 && CONSENT_TEXT.test(p.innerText || "");
+          if (looksLikeWall) {
             if (!p.dataset.ariBackdrop) {
               p.dataset.ariBackdrop = "1";
               p.style.setProperty("display", "none", "important");

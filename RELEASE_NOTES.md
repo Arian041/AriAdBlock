@@ -136,3 +136,11 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 
 - **Auto-masquage** : l'extension masquait sa propre balise `<style id="ariadblock-cookies">` (match `[id*="cookie"]`) → les IDs `ariadblock-*` sont désormais exclus du masquage.
 - **Barre de progression lecteur disparue** : le lecteur (ansembed/vidmoly, test `vidmolyadblocktest`) détecte l'adblock quand ses scripts pub sont bloqués et masque ses contrôles → les domaines pub (`googlesyndication`, `doubleclick`, `googleadservices`, `amazon-adsystem`) sont **autorisés quand l'initiateur est un hébergeur de lecteur connu** (ansembed.net, voe.sx, earnvids.tv, vidmoly, vidcloud, streamtape, dood, uptomega, sendvid).
+
+# AriAdblock v1.1.16
+
+## 🐛 Correctif majeur : voiles noirs liés au consentement cookies
+
+- Suppression du sélecteur trop large `div[role="dialog"][aria-modal="true"]` (masquait n'importe quelle modale).
+- La remontée « parent plein écran » ne masque plus que les vrais murs de consentement (fixe/absolute, plein écran, ≤ 4 enfants, texte cookies, pas de vidéo) — plus jamais la racine de l'appli.
+- Le balayage des voiles sombres ne se fie plus à la couleur : uniquement les overlays plein écran **contenant un texte de consentement**. Fini les écrans noirs sur les applis à fond sombre.
