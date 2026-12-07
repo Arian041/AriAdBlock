@@ -163,6 +163,8 @@
   function isProtected(el, roots) {
     if (!el.isConnected) return true;
     if (el === document.documentElement || el === document.body) return true;
+    // Ne jamais masquer nos propres éléments (style ariadblock-*, badge…)
+    if (el.id && el.id.indexOf("ariadblock-") === 0) return true;
     if (el.querySelector("video")) return true;
     if (roots.some((r) => r === el || r.contains(el))) return true;
     const cls = typeof el.className === "string" ? el.className : (el.getAttribute("class") || "");

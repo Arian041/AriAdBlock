@@ -999,5 +999,39 @@
         "sub_frame"
       ]
     }
+  },
+  {
+    "id": 67,
+    "priority": 100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "ansembed.net",
+        "voe.sx",
+        "earnvids.tv",
+        "vidmoly.me",
+        "vidmoly.net",
+        "vidcloud.ru",
+        "streamtape.com",
+        "dood.watch",
+        "uptomega.com",
+        "sendvid.com"
+      ],
+      "requestDomains": [
+        "googlesyndication.com",
+        "doubleclick.net",
+        "googleadservices.com",
+        "amazon-adsystem.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "sub_frame",
+        "image",
+        "ping"
+      ]
+    }
   }
 ]

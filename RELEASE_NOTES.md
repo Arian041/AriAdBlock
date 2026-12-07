@@ -129,3 +129,10 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 - Lecteur = **JW Player** en iframe (`jwplayer`, `jw-controlbar`, `jw-progress`) : aucun sélecteur maison ne matche, les classes UI sont protégées.
 - Chat « dodo » = iframe cross-origin chargée en dynamique.
 - **Correctif** : le passage cosmétique EasyList ne s'applique plus que dans la **page principale** (`window === window.top`) — les iframes (lecteurs, chat) ne sont plus touchées par les milliers de sélecteurs génériques → plus de contrôles ni d'images de chat masqués.
+
+# AriAdblock v1.1.15
+
+## 🐛 Correctifs (diagnostic via mode debug)
+
+- **Auto-masquage** : l'extension masquait sa propre balise `<style id="ariadblock-cookies">` (match `[id*="cookie"]`) → les IDs `ariadblock-*` sont désormais exclus du masquage.
+- **Barre de progression lecteur disparue** : le lecteur (ansembed/vidmoly, test `vidmolyadblocktest`) détecte l'adblock quand ses scripts pub sont bloqués et masque ses contrôles → les domaines pub (`googlesyndication`, `doubleclick`, `googleadservices`, `amazon-adsystem`) sont **autorisés quand l'initiateur est un hébergeur de lecteur connu** (ansembed.net, voe.sx, earnvids.tv, vidmoly, vidcloud, streamtape, dood, uptomega, sendvid).
