@@ -1,3 +1,13 @@
+# AriAdblock v1.1.0 — « Interface retravaillée »
+
+Amélioration de l'interface de l'extension :
+
+- **Plus aucun emoji** dans la popup, la page d'options et le badge Twitch : remplacés par des **icônes SVG inline** (bouclier, cookie, lecture, étiquette, redirect, cible, réglages, etc.).
+- **Boutons agrandis** : padding et police augmentés dans la popup et les options, popup élargie (320 → 348 px), icônes intégrées dans les boutons d'action.
+- Identifiants visuels colorés par catégorie dans la liste des réglages.
+
+---
+
 # AriAdblock v1.0.0 — « Release inaugurale »
 
 Première version publique. Bloqueur de publicités, cookies, redirects et segments sponsorisés, en Manifest V3.

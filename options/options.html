@@ -15,7 +15,10 @@
   </header>
 
   <section>
-    <h2>📊 Statistiques globales</h2>
+    <h2>
+      <svg class="ic ic-stats" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V9"/><path d="M18 17V5"/></svg>
+      Statistiques globales
+    </h2>
     <div class="stat-grid" id="totals">
       <div class="stat"><span class="num" id="tAds">0</span><span class="lbl">pubs bloquées</span></div>
       <div class="stat"><span class="num" id="tCookies">0</span><span class="lbl">cookies refusés</span></div>
@@ -26,19 +29,28 @@
   </section>
 
   <section>
-    <h2>🌐 Sites autorisés (bloqueur désactivé)</h2>
+    <h2>
+      <svg class="ic ic-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9z"/></svg>
+      Sites autorisés (bloqueur désactivé)
+    </h2>
     <ul id="siteList" class="list"></ul>
     <p class="hint" id="noSites">Aucun site autorisé pour le moment.</p>
   </section>
 
   <section>
-    <h2>🎯 Filtres personnalisés (par site)</h2>
+    <h2>
+      <svg class="ic ic-target" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+      Filtres personnalisés (par site)
+    </h2>
     <div id="filterList"></div>
-    <p class="hint" id="noFilters">Aucun filtre perso. Ouvrez la popup sur une page → « Bloquer un élément ».</p>
+    <p class="hint" id="noFilters">Aucun filtre perso. Ouvrez la popup sur une page, puis « Bloquer un élément ».</p>
   </section>
 
   <section>
-    <h2>📜 Listes de filtres externes (EasyList + EasyPrivacy)</h2>
+    <h2>
+      <svg class="ic ic-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H21"/><path d="M8.5 12H21"/><path d="M8.5 18H21"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>
+      Listes de filtres externes (EasyList + EasyPrivacy)
+    </h2>
     <p class="hint">Mise à jour automatique toutes les 24 h. Dernier chargement : <span id="easyUpdated">jamais</span>.</p>
     <p class="hint"><span id="easyCount">—</span> règles réseau dynamiques actives.</p>
     <button id="updateEasy" class="btn">Mettre à jour maintenant</button>

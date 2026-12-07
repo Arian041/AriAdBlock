@@ -29,23 +29,38 @@
 
   <section class="toggles">
     <label class="toggle-row">
-      <span>🚫 Publicités</span>
+      <span class="toggle-label">
+        <svg class="ic ic-ads" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="4.5" y1="4.5" x2="19.5" y2="19.5"/></svg>
+        Publicités
+      </span>
       <input type="checkbox" id="adsToggle" class="check" />
     </label>
     <label class="toggle-row">
-      <span>🍪 Consentement cookies</span>
+      <span class="toggle-label">
+        <svg class="ic ic-cookies" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1.1" fill="currentColor" stroke="none"/></svg>
+        Consentement cookies
+      </span>
       <input type="checkbox" id="cookiesToggle" class="check" />
     </label>
     <label class="toggle-row">
-      <span>▶️ YouTube (pubs vidéo)</span>
+      <span class="toggle-label">
+        <svg class="ic ic-yt" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>
+        YouTube (pubs vidéo)
+      </span>
       <input type="checkbox" id="ytToggle" class="check" />
     </label>
     <label class="toggle-row">
-      <span>💰 Segments sponsorisés (SponsorBlock)</span>
+      <span class="toggle-label">
+        <svg class="ic ic-sponsor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4L12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+        Segments sponsorisés (SponsorBlock)
+      </span>
       <input type="checkbox" id="sponsorToggle" class="check" />
     </label>
     <label class="toggle-row">
-      <span>🔀 Redirects & interstitiels</span>
+      <span class="toggle-label">
+        <svg class="ic ic-redirect" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        Redirects &amp; interstitiels
+      </span>
       <input type="checkbox" id="redirectToggle" class="check" />
     </label>
   </section>
@@ -61,10 +76,19 @@
   </section>
 
   <footer class="footer">
-    <button id="reloadBtn" class="btn btn-secondary">Recharger la page</button>
+    <button id="reloadBtn" class="btn btn-secondary">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      Recharger la page
+    </button>
     <div class="footer-row">
-      <button id="pickerBtn" class="btn btn-secondary">🎯 Bloquer un élément</button>
-      <button id="optionsBtn" class="btn btn-secondary">⚙️ Options</button>
+      <button id="pickerBtn" class="btn btn-secondary">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+        Bloquer un élément
+      </button>
+      <button id="optionsBtn" class="btn btn-secondary">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="14" y1="4" x2="14" y2="10"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="4" y1="17" x2="20" y2="17"/><line x1="16" y1="14" x2="16" y2="20"/></svg>
+        Options
+      </button>
     </div>
   </footer>
 

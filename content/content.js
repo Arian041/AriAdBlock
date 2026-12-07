@@ -668,7 +668,7 @@
     if (on && !adBadge) {
       adBadge = document.createElement("div");
       adBadge.id = "ariadblock-twitch-badge";
-      adBadge.textContent = "🚫 AriAdblock — pub Twitch détectée, son coupé";
+      adBadge.textContent = "AriAdblock — pub Twitch détectée, son coupé";
       adBadge.style.cssText =
         "position:fixed;bottom:16px;left:16px;z-index:2147483647;background:#1a1e26;color:#6fd3a0;" +
         "padding:8px 12px;border-radius:8px;font:13px system-ui;pointer-events:none;opacity:0.95;";
