@@ -2,14 +2,14 @@
 
 Extension de navigateur (Manifest V3) qui bloque :
 
-- 🚫 **Toutes les publicités** (réseau + éléments de page)
-- ▶️ **Les pubs YouTube** (saut automatique, masquage des bannières sponsorisées)
-- 🍪 **Les demandes de consentement aux cookies** (masquage + clic automatique sur « Tout refuser »)
-- 🔀 **Les pages de redirect / interstitielles** (sites de streaming : adf.ly, Linkvertise, countdowns, boutons « Continuer » cliqués automatiquement, meta-refresh neutralisés)
-- 💰 **Les segments sponsorisés YouTube** (SponsorBlock via API hachée SHA-256 : saut auto + marqueurs verts sur la barre de progression)
-- 📜 **EasyList + EasyPrivacy** en règles dynamiques (mise à jour auto toutes les 24 h)
-- 🎯 **Sélecteur d'éléments** (mode pipette depuis la popup) pour créer ses propres filtres par site
-- 📊 **Stats globales + page d'options** (whitelist, filtres perso, compteurs)
+- **Toutes les publicités** (réseau + éléments de page)
+- **Les pubs YouTube** (saut automatique, masquage des bannières sponsorisées)
+- **Les demandes de consentement aux cookies** (masquage + clic automatique sur « Tout refuser »)
+- **Les pages de redirect / interstitielles** (sites de streaming : adf.ly, Linkvertise, countdowns, boutons « Continuer » cliqués automatiquement, meta-refresh neutralisés)
+- **Les segments sponsorisés YouTube** (SponsorBlock via API hachée SHA-256 : saut auto + marqueurs verts sur la barre de progression)
+- **EasyList + EasyPrivacy** en règles dynamiques (mise à jour auto toutes les 24 h)
+- **Sélecteur d'éléments** (mode pipette depuis la popup) pour créer ses propres filtres par site
+- **Stats globales + page d'options** (whitelist, filtres perso, compteurs)
 
 ## Installation (mode développeur)
 
