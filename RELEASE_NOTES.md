@@ -144,3 +144,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 - Suppression du sélecteur trop large `div[role="dialog"][aria-modal="true"]` (masquait n'importe quelle modale).
 - La remontée « parent plein écran » ne masque plus que les vrais murs de consentement (fixe/absolute, plein écran, ≤ 4 enfants, texte cookies, pas de vidéo) — plus jamais la racine de l'appli.
 - Le balayage des voiles sombres ne se fie plus à la couleur : uniquement les overlays plein écran **contenant un texte de consentement**. Fini les écrans noirs sur les applis à fond sombre.
+
+# AriAdblock v1.1.17
+
+## 🐛 Correctif (détecté en analysant la vraie page Twitch)
+
+- Le bandeau de consentement Twitch est une **boîte centrée** (pas un overlay plein écran) : la détection par sélecteurs ne le trouvait jamais. Nouvelle détection textuelle : le plus petit div au texte « cookies/consentement » **contenant un bouton « Rejeter »** → clic auto + masquage + masquage du voile fixe plein écran au-dessus. Fonctionne quel que soit le CMP.

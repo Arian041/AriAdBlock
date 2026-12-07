@@ -391,23 +391,49 @@
           el.classList.remove("no-scroll", "overflow-hidden", "modal-open", "cookie-banner-open");
         });
     }
-    // Masque les overlays plein écran résiduels qui parlent de cookies/consentement
-    // (uniquement si un bandeau a été détecté, et sur un nombre limité de divs,
-    //  pour ne pas ralentir les grosses pages type YouTube)
-    if (consentDetected) {
+    // Détection textuelle des bandeaux de consentement (aucun sélecteur requis,
+    // ex. Twitch) : on cherche le PLUS PETIT div dont le texte parle de cookies
+    // ET qui contient un bouton « refuser » → on clique, on masque, et on masque
+    // aussi son ancêtre fixe plein écran (le voile). Limité à 800 divs (perf).
+    {
+      const CONSENT_RE = /cookie|consent|confidentialit|gdpr|donn[ée]es|privacy/i;
+      const kw = F.rejectKeywords || [];
       const divs = document.querySelectorAll("div");
       const maxScan = 800;
+      let best = null;
       for (let i = 0; i < divs.length && i < maxScan; i++) {
         const el = divs[i];
-        if (el.dataset.ariOverlay) continue;
-        const cs = getComputedStyle(el);
-        if (cs.position !== "fixed") continue;
-        const r = el.getBoundingClientRect();
-        if (r.width < window.innerWidth * 0.9 || r.height < window.innerHeight * 0.9) continue;
-        const t = (el.innerText || "").toLowerCase();
-        if (/cookie|consent|confidentialit|gdpr|donn[ée]es|privacy/i.test(t) && t.length < 5000) {
-          el.dataset.ariOverlay = "1";
-          el.style.setProperty("display", "none", "important");
+        if (el.dataset.ariOverlay || el.querySelector("video")) continue;
+        const t = (el.innerText || "");
+        if (t.length > 5000 || !CONSENT_RE.test(t)) continue;
+        const btn = [...el.querySelectorAll("button, [role='button'], a")]
+          .find((b) => kw.some((k) => (b.innerText || "").toLowerCase().includes(k)));
+        if (btn && (!best || t.length < best.innerText.length)) best = el;
+      }
+      if (best) {
+        consentDetected = true;
+        if (!best.dataset.ariHandled) {
+          best.dataset.ariHandled = "1";
+          clickRejectButton(best);
+          counters.cookies++;
+        }
+        best.dataset.ariOverlay = "1";
+        best.style.setProperty("display", "none", "important");
+        // masque l'ancêtre fixe plein écran (voile) s'il existe
+        let p = best.parentElement;
+        for (let i = 0; i < 6 && p && p !== document.body; i++) {
+          const cs = getComputedStyle(p);
+          const r = p.getBoundingClientRect();
+          if ((cs.position === "fixed" || cs.position === "absolute") &&
+              r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9 &&
+              !p.querySelector("video")) {
+            if (!p.dataset.ariBackdrop) {
+              p.dataset.ariBackdrop = "1";
+              p.style.setProperty("display", "none", "important");
+            }
+            break;
+          }
+          p = p.parentElement;
         }
       }
     }
