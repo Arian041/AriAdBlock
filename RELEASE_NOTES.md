@@ -102,3 +102,16 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 
 - **Anime Sama — interface shadowbox** : la protection du lecteur traverse désormais les frontières du Shadow DOM (via `getRootNode().host`) lors de la remontée d'ancêtres → plus aucun contrôle du lecteur masqué.
 - **Anime Sama — redirects lents à fermer** : délais de fermeture des pop-ups pub ramenés à 1,2 s (hook page + background), la validation des portails type CineRegal se fait à l'ouverture du pop-up.
+
+# AriAdblock v1.1.11
+
+## 🧪 Bilan de tests sandbox (Chrome headless + extension chargée)
+
+- **Twitch** : page rendue correctement (header, recherche, live, vidéo, chat) — plus d'écran noir en conditions sandbox.
+- **YouTube** : structure OK (header/sidebar conservés). Point mineur connu : la page `consent.youtube.com` (profil neuf uniquement) tente un clic auto sur « Tout refuser ».
+- **Anime Sama** : non testable en headless (Cloudflare bloque les bots).
+
+## 🐛 Correctifs
+
+- **Chat dodo / shadowbox** : les protections (chat, commentaires, masthead, lecteur) traversent désormais les frontières du Shadow DOM (`closestShadow` via `getRootNode().host`) → plus d'images/éléments d'interface masqués dans les shadow roots.
+- **Consentement** : sélecteurs renforcés (`consent-banner`, dialogues modaux) + clic auto « Tout refuser » sur les pages `consent.youtube.com` / `consent.google.com`.

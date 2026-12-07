@@ -144,6 +144,18 @@
     if (area === "local" && changes.easylistCosmetic) loadExtraCosmetic();
     if (area === "sync" && changes.customFilters) loadExtraCosmetic();
   });
+  // closest() qui traverse les frontières du Shadow DOM (via getRootNode().host)
+  function closestShadow(el, selector) {
+    let node = el;
+    while (node) {
+      try { if (node.matches && node.matches(selector)) return node; } catch (e) {}
+      const parent = node.parentElement || (node.getRootNode && node.getRootNode().host);
+      if (!parent || parent === node) break;
+      node = parent;
+    }
+    return null;
+  }
+
   function isProtected(el, roots) {
     if (!el.isConnected) return true;
     if (el === document.documentElement || el === document.body) return true;
@@ -154,9 +166,9 @@
     const role = el.getAttribute && el.getAttribute("role");
     if (role === "slider" || role === "progressbar" || role === "button" || role === "scrollbar") return true;
     if (el.querySelector && el.querySelector('[role="slider"], [role="progressbar"]')) return true;
-    if (el.closest && el.closest('[class*="chat" i], [id*="chat" i], [class*="comment" i], [class*="message" i]')) return true;
+    if (closestShadow(el, '[class*="chat" i], [id*="chat" i], [class*="comment" i], [class*="message" i]')) return true;
     // En-tête / barre de recherche / menus des grosses plateformes : jamais masqués
-    if (el.closest && el.closest(
+    if (closestShadow(el,
       'ytd-masthead, #masthead, ytd-searchbox, #search-form, ytd-guide-renderer, ' +
       '[class*="masthead" i], [id*="masthead" i], [class*="searchbox" i], [id*="searchbox" i], ' +
       '[class*="topbar" i], [id*="topbar" i], [class*="navbar" i], [id*="navbar" i], header nav'
@@ -294,6 +306,15 @@
   let consentDetected = false;
   function hideCookieBanners() {
     if (!state.blockCookies) return;
+    // Page de consentement pleine page (consent.youtube.com, consent.google.com…)
+    // : pas de bandeau à masquer, on clique directement sur « Tout refuser ».
+    if (/^consent\.(youtube|google)\.com$/.test(host)) {
+      if (!document.body.dataset.ariConsentClicked) {
+        document.body.dataset.ariConsentClicked = "1";
+        clickRejectButton(document);
+      }
+      return;
+    }
     const sels = (F.cookieBannerSelectors || []).map(ci);
     for (const sel of sels) {
       document.querySelectorAll(sel).forEach((el) => {
