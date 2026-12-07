@@ -36,3 +36,12 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## Roadmap
 
 - Portage Firefox pour Android (MV2), version iOS Safari (Content Blocker), plus de catégories SponsorBlock.
+
+---
+
+# AriAdblock v1.0.1
+
+## 🐛 Correctifs
+
+- **Twitch / voiles noirs** : le conteneur plein écran du mur de consentement est désormais masqué avec le bandeau (fini le voile sombre résiduel) ; si le blocage cookies est désactivé, tout ce qui avait été masqué est **restauré automatiquement** (plus besoin de recharger).
+- **CineRegal / portails pub** : pop-up « Ouvrir une publicité » autorisé lors d'un vrai clic (la progression du site s'incrémente), puis fermé automatiquement 2 s après ; fermeture agressive des onglets pub retardée de 2,5 s côté background.

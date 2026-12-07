@@ -162,7 +162,18 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     // changeants), jamais depuis une navigation classique — sauf whitelist
     const whitelisted = POPUP_WHITELIST.some((d) => h === d || h.endsWith("." + d));
     const aggressive = h !== openerHost && !whitelisted && STREAMING_OPENER.test(openerHost);
-    if (known || suspect || aggressive) chrome.tabs.remove(tabId).catch(() => {});
+    if (known || suspect) {
+      chrome.tabs.remove(tabId).catch(() => {});
+    } else if (aggressive) {
+      // Délai de 2,5 s : laisse le portail (CineRegal, etc.) valider sa
+      // progression « ouvrir une publicité » avant de fermer l'onglet pub.
+      const urlAtOpen = changeInfo.url;
+      setTimeout(() => {
+        chrome.tabs.get(tabId).then((t) => {
+          if (t && t.url === urlAtOpen) chrome.tabs.remove(tabId).catch(() => {});
+        }).catch(() => {});
+      }, 2500);
+    }
   } catch (e) { /* URL invalide : on ignore */ }
 });
 
