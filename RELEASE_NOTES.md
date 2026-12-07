@@ -83,3 +83,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 - Règles de session « allow » (prio 100) sur les domaines critiques du lecteur (`twitch.tv`, `gql.twitch.tv`, `ads.twitch.tv`, `ttvnw.net`, `amazon-adsystem.com`) : le player Amazon IVS ne plante plus (plus d'écran noir) et la sonde anti-adblock réussit.
 - Règle statique « allow » ajoutée pour `gql.twitch.tv` (API interne, son blocage causait des erreurs player).
 - Le voile `player-overlay-background` reste masqué et le son coupé pendant les pubs.
+
+# AriAdblock v1.1.8
+
+## 🐛 Correctif
+
+- **Erreur « Rule with id 300000 does not have a unique ID »** : les mises à jour des règles de session (sites autorisés + protection Twitch) faisaient remove et add séparément, en concurrence → IDs dupliqués. Désormais : mutex de sérialisation + remove/add **atomiques** en un seul appel, et chaque gestionnaire ne touche que sa propre plage d'IDs.

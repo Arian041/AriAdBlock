@@ -23,12 +23,23 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 // ---------- Règles de session : autoriser le trafic sur les sites désactivés ----------
+// Mutex : sérialise toutes les mises à jour de règles de session pour éviter les
+// courses (deux appels concurrents qui lisent puis écrivent = IDs dupliqués).
+let dnrLock = Promise.resolve();
+function withDnr(fn) {
+  const p = dnrLock.then(fn, fn);
+  dnrLock = p.catch(() => {});
+  return p;
+}
+
 async function refreshSessionRules() {
+  return withDnr(async () => {
   const { disabledSites = [] } = await chrome.storage.sync.get("disabledSites");
   const oldRules = await chrome.declarativeNetRequest.getSessionRules();
-  await chrome.declarativeNetRequest.updateSessionRules({
-    removeRuleIds: oldRules.map((r) => r.id)
-  });
+  // Ne supprime que NOS règles (plage 100000-199999), pas celles de Twitch (300000+)
+  const removeIds = oldRules
+    .filter((r) => r.id >= SESSION_RULE_BASE_ID && r.id < SESSION_RULE_BASE_ID + 100000)
+    .map((r) => r.id);
   const addRules = disabledSites.map((site, i) => ({
     id: SESSION_RULE_BASE_ID + i,
     priority: 10,
@@ -43,7 +54,12 @@ async function refreshSessionRules() {
     action: { type: "allow" },
     condition: { requestDomains: [site], resourceTypes: ["script", "image", "xmlhttprequest", "sub_frame", "stylesheet", "media", "font", "ping", "websocket"] }
   }));
-  if (addRules.length) await chrome.declarativeNetRequest.updateSessionRules({ addRules: [...addRules, ...addRules2] });
+  // Atomique : remove + add en UNE seule call
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: removeIds,
+    addRules: [...addRules, ...addRules2]
+  });
+  });
 }
 
 // ---------- Activation des rulesets selon les réglages ----------
@@ -356,22 +372,28 @@ const TWITCH_CRITICAL_DOMAINS = [
 ];
 
 async function refreshTwitchProtect() {
-  const cfg = await chrome.storage.sync.get({ enabled: true, twitchProtect: true });
-  const old = await chrome.declarativeNetRequest.getSessionRules();
-  await chrome.declarativeNetRequest.updateSessionRules({
-    removeRuleIds: old.filter((r) => r.id >= TWITCH_SESSION_BASE).map((r) => r.id)
-  });
-  if (!(cfg.enabled && cfg.twitchProtect)) return;
-  const addRules = TWITCH_CRITICAL_DOMAINS.map((d, i) => ({
-    id: TWITCH_SESSION_BASE + i,
-    priority: 100,
-    action: { type: "allow" },
-    condition: {
-      requestDomains: [d],
-      resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
+  return withDnr(async () => {
+    const cfg = await chrome.storage.sync.get({ enabled: true, twitchProtect: true });
+    const old = await chrome.declarativeNetRequest.getSessionRules();
+    const removeIds = old.filter((r) => r.id >= TWITCH_SESSION_BASE).map((r) => r.id);
+    if (!(cfg.enabled && cfg.twitchProtect)) {
+      if (removeIds.length) {
+        await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: removeIds });
+      }
+      return;
     }
-  }));
-  await chrome.declarativeNetRequest.updateSessionRules({ addRules });
+    const addRules = TWITCH_CRITICAL_DOMAINS.map((d, i) => ({
+      id: TWITCH_SESSION_BASE + i,
+      priority: 100,
+      action: { type: "allow" },
+      condition: {
+        requestDomains: [d],
+        resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
+      }
+    }));
+    // Atomique : remove + add en UNE seule call
+    await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: removeIds, addRules });
+  });
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
