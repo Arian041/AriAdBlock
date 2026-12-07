@@ -89,3 +89,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Erreur « Rule with id 300000 does not have a unique ID »** : les mises à jour des règles de session (sites autorisés + protection Twitch) faisaient remove et add séparément, en concurrence → IDs dupliqués. Désormais : mutex de sérialisation + remove/add **atomiques** en un seul appel, et chaque gestionnaire ne touche que sa propre plage d'IDs.
+
+# AriAdblock v1.1.9
+
+## 🐛 Correctif
+
+- **Twitch écran noir (détection DOM)** : sur twitch.tv, le hook `window.open` (page-hook.js) n'est plus injecté — un `window.open` modifié est détectable par Twitch/IVS (`window.open.toString()`) et déclenchait l'écran anti-adblock. La protection Twitch reste 100 % réseau (domaines critiques autorisés + sonde + voile masqué + son coupé).
