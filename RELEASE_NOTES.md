@@ -75,3 +75,11 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Cohérence master/toggles** : si « Publicités » est désactivé, plus aucune règle réseau n'est appliquée (rulesets statiques désactivés + règles EasyList dynamiques supprimées), même avec le master ON. « Tout décoché = aucun blocage », comme attendu. (Évite le voile noir Twitch quand tout est off mais le site reste « Bloqué ».)
+
+# AriAdblock v1.1.7
+
+## ✨ Nouveau toggle « Twitch (anti-détection) »
+
+- Règles de session « allow » (prio 100) sur les domaines critiques du lecteur (`twitch.tv`, `gql.twitch.tv`, `ads.twitch.tv`, `ttvnw.net`, `amazon-adsystem.com`) : le player Amazon IVS ne plante plus (plus d'écran noir) et la sonde anti-adblock réussit.
+- Règle statique « allow » ajoutée pour `gql.twitch.tv` (API interne, son blocage causait des erreurs player).
+- Le voile `player-overlay-background` reste masqué et le son coupé pendant les pubs.

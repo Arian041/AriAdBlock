@@ -983,5 +983,21 @@
         "sub_frame"
       ]
     }
+  },
+  {
+    "id": 66,
+    "priority": 100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "urlFilter": "||gql.twitch.tv^",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "script",
+        "sub_frame"
+      ]
+    }
   }
 ]

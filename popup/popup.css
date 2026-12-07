@@ -59,6 +59,7 @@ h1 { font-size: 19px; font-weight: 700; }
 .ic-yt { color: #ef6c6c; }
 .ic-sponsor { color: #6fd3a0; }
 .ic-redirect { color: #7fb3f5; }
+.ic-twitch { color: #c39bf5; }
 .check { accent-color: #4caf7d; width: 19px; height: 19px; cursor: pointer; flex-shrink: 0; }
 
 .stats h2 { font-size: 11.5px; color: #9aa3b2; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 9px; }

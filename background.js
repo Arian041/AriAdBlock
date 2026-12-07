@@ -11,6 +11,7 @@ const DEFAULTS = {
   blockYouTube: true,
   blockRedirects: true,
   blockSponsor: true,
+  twitchProtect: true,
   disabledSites: []
 };
 
@@ -344,3 +345,37 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (extraHandler(msg, sender, sendResponse)) return true;
   // les messages de stats continuent d'être traités par le listener principal
 });
+
+// ---------- Protection anti-détection Twitch (toggle dédié) ----------
+// Quand activé : règles de session "allow" (priorité 100) sur les domaines
+// critiques du lecteur Twitch, pour que le player Amazon IVS ne plante pas
+// (écran noir) et que la sonde anti-adblock réussisse.
+const TWITCH_SESSION_BASE = 300000;
+const TWITCH_CRITICAL_DOMAINS = [
+  "twitch.tv", "gql.twitch.tv", "ads.twitch.tv", "ttvnw.net", "amazon-adsystem.com"
+];
+
+async function refreshTwitchProtect() {
+  const cfg = await chrome.storage.sync.get({ enabled: true, twitchProtect: true });
+  const old = await chrome.declarativeNetRequest.getSessionRules();
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: old.filter((r) => r.id >= TWITCH_SESSION_BASE).map((r) => r.id)
+  });
+  if (!(cfg.enabled && cfg.twitchProtect)) return;
+  const addRules = TWITCH_CRITICAL_DOMAINS.map((d, i) => ({
+    id: TWITCH_SESSION_BASE + i,
+    priority: 100,
+    action: { type: "allow" },
+    condition: {
+      requestDomains: [d],
+      resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
+    }
+  }));
+  await chrome.declarativeNetRequest.updateSessionRules({ addRules });
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && (changes.twitchProtect || changes.enabled)) refreshTwitchProtect();
+});
+chrome.runtime.onStartup.addListener(refreshTwitchProtect);
+chrome.runtime.onInstalled.addListener(refreshTwitchProtect);
