@@ -719,8 +719,28 @@
       adBadge = null;
     }
   }
+  // Voile noir Twitch : overlay "player-overlay-background" (affiché pendant les
+  // pubs SSAI / détection adblock). On le masque par une règle dédiée Twitch,
+  // indépendante de la protection lecteur (qui le protégeait à tort).
+  let twitchOverlayStyle = null;
+  function injectTwitchOverlayFix() {
+    if (twitchOverlayStyle || !isTwitch) return;
+    twitchOverlayStyle = document.createElement("style");
+    twitchOverlayStyle.id = "ariadblock-twitch-overlay";
+    twitchOverlayStyle.textContent =
+      '[class*="player-overlay-background"]{display:none !important;}' +
+      '[class*="player-overlay-ad"]{display:none !important;}' +
+      '[data-a-target="player-overlay-ad"]{display:none !important;}' +
+      '[class*="adblock-detected"],[id*="adblock-detected"]{display:none !important;}';
+    (document.head || document.documentElement).appendChild(twitchOverlayStyle);
+  }
+  function removeTwitchOverlayFix() {
+    if (twitchOverlayStyle) { twitchOverlayStyle.remove(); twitchOverlayStyle = null; }
+  }
+
   function startTwitchBlocker() {
     if (!isTwitch || !state.blockAds || twitchTimer) return;
+    injectTwitchOverlayFix();
     twitchTimer = setInterval(() => {
       const video = document.querySelector("video");
       if (!video) return;
@@ -737,6 +757,7 @@
   }
   function stopTwitchBlocker() {
     if (twitchTimer) { clearInterval(twitchTimer); twitchTimer = null; }
+    removeTwitchOverlayFix();
     showAdBadge(false);
     const video = document.querySelector("video");
     if (video && wasMutedByUs) { video.muted = false; wasMutedByUs = false; }
