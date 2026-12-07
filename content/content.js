@@ -224,6 +224,20 @@
     if (cookieStyle) { cookieStyle.remove(); cookieStyle = null; }
   }
 
+  // Restauration : quand le blocage cookies est désactivé, on réaffiche tout ce
+  // qu'on avait masqué en inline (bandeaux, overlays, backdrops)
+  function restoreCookieHiding() {
+    document
+      .querySelectorAll("[data-ari-handled], [data-ari-overlay], [data-ari-backdrop]")
+      .forEach((el) => {
+        el.style.removeProperty("display");
+        delete el.dataset.ariHandled;
+        delete el.dataset.ariOverlay;
+        delete el.dataset.ariBackdrop;
+      });
+    consentDetected = false;
+  }
+
   // Recherche heuristique d'un bouton "Tout refuser" dans une bannière visible
   function clickRejectButton(root) {
     const kw = F.rejectKeywords || [];
@@ -274,6 +288,22 @@
         }
         el.style.setProperty("display", "none", "important");
         el.removeAttribute("open");
+        // Masque aussi le conteneur plein écran parent (sinon il reste un voile
+        // sombre au-dessus de toute la page, ex. mur de consentement Twitch)
+        let p = el.parentElement;
+        for (let i = 0; i < 6 && p && p !== document.body; i++) {
+          const cs = getComputedStyle(p);
+          const r = p.getBoundingClientRect();
+          const fullScreen = r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9;
+          if ((cs.position === "fixed" || cs.position === "absolute") && fullScreen) {
+            if (!p.dataset.ariBackdrop) {
+              p.dataset.ariBackdrop = "1";
+              p.style.setProperty("display", "none", "important");
+            }
+            break;
+          }
+          p = p.parentElement;
+        }
       });
     }
     // Nettoyage du verrouillage de scroll souvent imposé par les CMP
@@ -723,7 +753,7 @@
     if (state.enabled && !state.siteDisabled) injectScrollUnlock();
     const active = state.enabled && !state.siteDisabled;
     if (active && state.blockAds) startCosmeticHider(); else stopCosmeticHider();
-    if (active && state.blockCookies) { injectCookieCSS(); hideCookieBanners(); } else removeCookieCSS();
+    if (active && state.blockCookies) { injectCookieCSS(); hideCookieBanners(); } else { removeCookieCSS(); restoreCookieHiding(); }
     if (active && isYouTube && (state.blockYouTube || state.blockSponsor)) startYouTubeBlocker(); else stopYouTubeBlocker();
     if (active && isTwitch && state.blockAds) startTwitchBlocker(); else stopTwitchBlocker();
     if (active && state.blockRedirects) startRedirectBlocker(); else stopRedirectBlocker();
