@@ -215,6 +215,9 @@
     // Twitch / YouTube : les sélecteurs EasyList génériques peuvent masquer le
     // conteneur racine de l'appli → page noire. On s'en abstient sur ces sites.
     if (isTwitch || isYouTube) return;
+    // Uniquement dans la page principale : dans les iframes cross-origin
+    // (lecteurs JW/VOE, chat dodo…), EasyList peut masquer contrôles et images.
+    if (window !== window.top) return;
     // On applique un sous-ensemble borné : au-delà, le coût de parsing dépasse le bénéfice
     applySelectors(easylistCosmetic.slice(0, 8000), playerRoots());
   }

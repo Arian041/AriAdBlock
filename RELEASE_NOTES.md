@@ -121,3 +121,11 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif Twitch (définitif)
 
 - Le toggle **« Twitch (anti-détection) »** agit maintenant comme un « Autorisé » complet sur twitch.tv : règle de session `allowAllRequests` (aucune requête bloquée) **et** le content script ne touche plus du tout à la page (plus de style injecté, plus de hook). Résultat : aucun signal détectable par Twitch/IVS → plus de voile noir, quoi que soient les autres toggles.
+
+# AriAdblock v1.1.13
+
+## 🧪 Analyse d'une page Anime Sama sauvegardée (HTML complet)
+
+- Lecteur = **JW Player** en iframe (`jwplayer`, `jw-controlbar`, `jw-progress`) : aucun sélecteur maison ne matche, les classes UI sont protégées.
+- Chat « dodo » = iframe cross-origin chargée en dynamique.
+- **Correctif** : le passage cosmétique EasyList ne s'applique plus que dans la **page principale** (`window === window.top`) — les iframes (lecteurs, chat) ne sont plus touchées par les milliers de sélecteurs génériques → plus de contrôles ni d'images de chat masqués.
