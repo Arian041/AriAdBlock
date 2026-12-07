@@ -115,3 +115,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 
 - **Chat dodo / shadowbox** : les protections (chat, commentaires, masthead, lecteur) traversent désormais les frontières du Shadow DOM (`closestShadow` via `getRootNode().host`) → plus d'images/éléments d'interface masqués dans les shadow roots.
 - **Consentement** : sélecteurs renforcés (`consent-banner`, dialogues modaux) + clic auto « Tout refuser » sur les pages `consent.youtube.com` / `consent.google.com`.
+
+# AriAdblock v1.1.12
+
+## 🐛 Correctif Twitch (définitif)
+
+- Le toggle **« Twitch (anti-détection) »** agit maintenant comme un « Autorisé » complet sur twitch.tv : règle de session `allowAllRequests` (aucune requête bloquée) **et** le content script ne touche plus du tout à la page (plus de style injecté, plus de hook). Résultat : aucun signal détectable par Twitch/IVS → plus de voile noir, quoi que soient les autres toggles.

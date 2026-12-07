@@ -391,6 +391,14 @@ async function refreshTwitchProtect() {
         resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
       }
     }));
+    // Passe-tout total sur twitch.tv (équivalent « Autorisé ») : aucune requête
+    // bloquée côté Twitch, donc aucune détection possible par le player.
+    addRules.push({
+      id: TWITCH_SESSION_BASE + 100,
+      priority: 100,
+      action: { type: "allowAllRequests" },
+      condition: { initiatorDomains: ["twitch.tv"], resourceTypes: ["main_frame"] }
+    });
     // Atomique : remove + add en UNE seule call
     await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: removeIds, addRules });
   });

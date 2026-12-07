@@ -34,11 +34,12 @@
     blockYouTube: true,
     blockRedirects: true,
     blockSponsor: true,
+    twitchProtect: true,
     siteDisabled: false
   };
 
   chrome.storage.sync.get(
-    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, disabledSites: [] },
+    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, disabledSites: [] },
     (cfg) => {
       state.enabled = cfg.enabled;
       state.blockAds = cfg.blockAds;
@@ -46,6 +47,7 @@
       state.blockYouTube = cfg.blockYouTube;
       state.blockRedirects = cfg.blockRedirects;
       state.blockSponsor = cfg.blockSponsor;
+      state.twitchProtect = cfg.twitchProtect;
       state.siteDisabled = (cfg.disabledSites || []).includes(host);
       applyState();
     }
@@ -54,7 +56,7 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     let dirty = false;
-    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor"]) {
+    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor", "twitchProtect"]) {
       if (changes[k]) { state[k] = changes[k].newValue; dirty = true; }
     }
     if (changes.disabledSites) {
@@ -811,8 +813,11 @@
 
   // ---------- Application de l'état ----------
   function applyState() {
-    if (state.enabled && !state.siteDisabled) injectScrollUnlock();
-    const active = state.enabled && !state.siteDisabled;
+    // Twitch + anti-détection ON = on ne touche à RIEN sur twitch.tv
+    // (équivalent d'un site « Autorisé », pour éviter toute détection)
+    const twitchOff = isTwitch && state.twitchProtect;
+    if (state.enabled && !state.siteDisabled && !twitchOff) injectScrollUnlock();
+    const active = state.enabled && !state.siteDisabled && !twitchOff;
     if (active && state.blockAds) startCosmeticHider(); else stopCosmeticHider();
     if (active && state.blockCookies) { injectCookieCSS(); hideCookieBanners(); } else { removeCookieCSS(); restoreCookieHiding(); }
     if (active && isYouTube && (state.blockYouTube || state.blockSponsor)) startYouTubeBlocker(); else stopYouTubeBlocker();
