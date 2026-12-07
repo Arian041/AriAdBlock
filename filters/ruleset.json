@@ -947,5 +947,41 @@
         "script"
       ]
     }
+  },
+  {
+    "id": 64,
+    "priority": 100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https://edge\\.ads\\.twitch\\.tv/",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "script",
+        "image",
+        "media",
+        "sub_frame"
+      ]
+    }
+  },
+  {
+    "id": 65,
+    "priority": 100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "urlFilter": "||ads.twitch.tv^",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "script",
+        "image",
+        "media",
+        "sub_frame"
+      ]
+    }
   }
 ]

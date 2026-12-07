@@ -63,3 +63,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Voile noir Twitch pendant les pubs** : masquage dédié de l'overlay `player-overlay-background` (voile sombre affiché pendant les pubs SSAI / détection adblock), via une règle CSS injectée sur twitch.tv, indépendante de la protection lecteur.
+
+# AriAdblock v1.1.5
+
+## 🐛 Correctif
+
+- **Twitch écran noir (cause racine)** : les endpoints pub du lecteur (`edge.ads.twitch.tv`, `ads.twitch.tv`) sont désormais **autorisés** (règles allow prio 100) — les bloquer faisait planter le player Amazon IVS (écran noir) même avec tous les toggles off, car le master active les règles réseau. Les pubs restent neutralisées côté interface : voile `player-overlay-background` masqué + son coupé automatiquement.
