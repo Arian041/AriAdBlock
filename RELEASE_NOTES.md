@@ -45,3 +45,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 
 - **Twitch / voiles noirs** : le conteneur plein écran du mur de consentement est désormais masqué avec le bandeau (fini le voile sombre résiduel) ; si le blocage cookies est désactivé, tout ce qui avait été masqué est **restauré automatiquement** (plus besoin de recharger).
 - **CineRegal / portails pub** : pop-up « Ouvrir une publicité » autorisé lors d'un vrai clic (la progression du site s'incrémente), puis fermé automatiquement 2 s après ; fermeture agressive des onglets pub retardée de 2,5 s côté background.
+
+# AriAdblock v1.1.2
+
+## 🐛 Correctif
+
+- **Twitch page noire** : le passage cosmétique EasyList est désormais désactivé sur Twitch et YouTube (ses sélecteurs génériques masquaient le conteneur racine de l'appli). Si on désactive « Publicités », tout ce qui avait été masqué est restauré immédiatement.

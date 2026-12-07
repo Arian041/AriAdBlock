@@ -190,6 +190,9 @@
   // Passe lente pour EasyList (milliers de sélecteurs) : toutes les 4 s
   function smartHideEasyList() {
     if (!state.blockAds || !easylistCosmetic.length) return;
+    // Twitch / YouTube : les sélecteurs EasyList génériques peuvent masquer le
+    // conteneur racine de l'appli → page noire. On s'en abstient sur ces sites.
+    if (isTwitch || isYouTube) return;
     // On applique un sous-ensemble borné : au-delà, le coût de parsing dépasse le bénéfice
     applySelectors(easylistCosmetic.slice(0, 8000), playerRoots());
   }
@@ -203,6 +206,14 @@
   function stopCosmeticHider() {
     if (cosmeticTimer) { clearInterval(cosmeticTimer); cosmeticTimer = null; }
     if (easylistTimer) { clearInterval(easylistTimer); easylistTimer = null; }
+    // Restauration : si on désactive les pubs, tout ce qu'on a masqué est réaffiché
+    for (const el of hiddenEls) {
+      if (el.isConnected) {
+        el.style.removeProperty("display");
+        delete el.dataset.ariHidden;
+      }
+    }
+    hiddenEls.length = 0;
   }
 
   // ---------- Bannières cookies ----------
