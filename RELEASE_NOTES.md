@@ -51,3 +51,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Twitch page noire** : le passage cosmétique EasyList est désormais désactivé sur Twitch et YouTube (ses sélecteurs génériques masquaient le conteneur racine de l'appli). Si on désactive « Publicités », tout ce qui avait été masqué est restauré immédiatement.
+
+# AriAdblock v1.1.3
+
+## 🐛 Correctif
+
+- **Twitch écran noir** : la sonde anti-adblock de Twitch (`aax-*.amazon-adsystem.com/x/px/TWILIGHT_BLOCKER_PROBE`) est désormais autorisée (règle allow prioritaire) pour que Twitch ne détecte plus le bloqueur ; les vraies requêtes pub `edge.ads.twitch.tv` restent bloquées.

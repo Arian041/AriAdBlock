@@ -931,5 +931,21 @@
         "main_frame"
       ]
     }
+  },
+  {
+    "id": 63,
+    "priority": 100,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https://aax-[a-z0-9-]+\\.amazon-adsystem\\.com/x/px/",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping",
+        "image",
+        "script"
+      ]
+    }
   }
 ]
