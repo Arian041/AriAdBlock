@@ -411,36 +411,25 @@
         }
       }
     }
-    // Voiles sombres (backdrops) : UNIQUEMENT si un bandeau de consentement a été
-    // détecté sur la page. Tout overlay fixe plein écran avec fond noir et z-index
-    // élevé est alors masqué — sauf s'il contient une vidéo ou beaucoup de texte.
-    // C'est ce qui provoquait l'écran noir : la boîte cookies cachée, mais pas son voile.
+    // Voiles sombres (backdrops) : UNIQUEMENT les overlays plein écran qui
+    // contiennent un TEXTE de consentement (jamais au jugé sur la couleur :
+    // c'est ce qui provoquait les écrans noirs sur les applis à fond sombre,
+    // le fond de l'appli étant confondu avec un voile).
     if (!consentDetected) { reportCounts(); return; }
+    const CONSENT_TEXT = /cookie|consent|confidentialit|gdpr|donn[ée]es|privacy/i;
     const allDivs = document.querySelectorAll("div");
     const maxBackdrop = 800; // limite pour ne pas ralentir les grosses pages
     for (let i = 0; i < allDivs.length && i < maxBackdrop; i++) {
       const el = allDivs[i];
-      if (el.dataset.ariBackdrop) continue;
-      if (el.querySelector("video")) return;
+      if (el.dataset.ariBackdrop || el.dataset.ariOverlay) continue;
+      if (el.querySelector("video")) continue;
       const cs = getComputedStyle(el);
-      if (cs.position !== "fixed" && cs.position !== "absolute") return;
+      if (cs.position !== "fixed" && cs.position !== "absolute") continue;
       const r = el.getBoundingClientRect();
-      if (r.width < window.innerWidth * 0.9 || r.height < window.innerHeight * 0.9) return;
-      // z-index explicite > 10, ou z-index auto (le voile Twitch est souvent en "auto")
-      const zi = parseInt(cs.zIndex, 10);
-      if (!(zi > 10 || isNaN(zi))) return;
-      // Fond sombre semi-transparent (voile classique) — on accepte aussi les fonds
-      // clairs dès lors que l'overlay ne contient quasiment aucun texte
+      if (r.width < window.innerWidth * 0.9 || r.height < window.innerHeight * 0.9) continue;
       const t = (el.innerText || "").trim();
-      if (t.length > 200) return; // probablement du contenu légitime plein écran
-      const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor);
-      let darkOrEmpty = true;
-      if (m) {
-        const parts = m[1].split(",").map((x) => parseFloat(x));
-        const [rr, gg, bb, aa = 1] = parts;
-        darkOrEmpty = (rr < 80 && gg < 80 && bb < 80 && aa > 0.4) || t.length === 0;
-      }
-      if (!darkOrEmpty) return;
+      if (t.length > 5000) continue;
+      if (!CONSENT_TEXT.test(t)) continue; // pas un voile de consentement
       el.dataset.ariBackdrop = "1";
       el.style.setProperty("display", "none", "important");
     }
