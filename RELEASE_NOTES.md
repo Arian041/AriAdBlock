@@ -69,3 +69,9 @@ Android : installer sur **Kiwi Browser** (Chromium, supporte les extensions MV3)
 ## 🐛 Correctif
 
 - **Twitch écran noir (cause racine)** : les endpoints pub du lecteur (`edge.ads.twitch.tv`, `ads.twitch.tv`) sont désormais **autorisés** (règles allow prio 100) — les bloquer faisait planter le player Amazon IVS (écran noir) même avec tous les toggles off, car le master active les règles réseau. Les pubs restent neutralisées côté interface : voile `player-overlay-background` masqué + son coupé automatiquement.
+
+# AriAdblock v1.1.6
+
+## 🐛 Correctif
+
+- **Cohérence master/toggles** : si « Publicités » est désactivé, plus aucune règle réseau n'est appliquée (rulesets statiques désactivés + règles EasyList dynamiques supprimées), même avec le master ON. « Tout décoché = aucun blocage », comme attendu. (Évite le voile noir Twitch quand tout est off mais le site reste « Bloqué ».)

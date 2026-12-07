@@ -46,22 +46,33 @@ async function refreshSessionRules() {
 }
 
 // ---------- Activation des rulesets selon les réglages ----------
+// Cohérence : si « Publicités » est désactivé, AUCUN blocage réseau n'est appliqué
+// (rulesets statiques + règles dynamiques EasyList), même si le master est ON.
 async function refreshRulesets() {
-  const { blockRedirects = true, enabled = true } = await chrome.storage.sync.get(["blockRedirects", "enabled"]);
+  const cfg = await chrome.storage.sync.get({
+    blockRedirects: true, enabled: true, blockAds: true
+  });
+  const netOn = cfg.enabled && cfg.blockAds;
   const enable = [];
   const disable = [];
-  if (enabled) enable.push("ads_ruleset"); else disable.push("ads_ruleset");
-  if (enabled && blockRedirects) enable.push("redirect_ruleset"); else disable.push("redirect_ruleset");
+  if (netOn) enable.push("ads_ruleset"); else disable.push("ads_ruleset");
+  if (netOn && cfg.blockRedirects) enable.push("redirect_ruleset"); else disable.push("redirect_ruleset");
   await chrome.declarativeNetRequest.updateEnabledRulesets({
     enableRulesetIds: enable,
     disableRulesetIds: disable
   });
+  // Règles dynamiques EasyList : supprimées si les pubs sont désactivées
+  const dyn = await chrome.declarativeNetRequest.getDynamicRules();
+  const dynIds = dyn.filter((r) => r.id >= DYNAMIC_RULE_BASE).map((r) => r.id);
+  if (!netOn && dynIds.length) {
+    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: dynIds });
+  }
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "sync") return;
   if (changes.disabledSites) refreshSessionRules();
-  if (changes.blockRedirects || changes.enabled) refreshRulesets();
+  if (changes.blockRedirects || changes.enabled || changes.blockAds) refreshRulesets();
 });
 chrome.runtime.onStartup.addListener(() => {
   refreshSessionRules();
@@ -242,6 +253,14 @@ function parseGenericCosmetics(text) {
 
 async function updateEasyLists() {
   try {
+    // Si les pubs sont désactivées, on ne pose aucune règle dynamique
+    const { enabled = true, blockAds = true } = await chrome.storage.sync.get(["enabled", "blockAds"]);
+    if (!(enabled && blockAds)) {
+      const old = await chrome.declarativeNetRequest.getDynamicRules();
+      const oldIds = old.filter((r) => r.id >= DYNAMIC_RULE_BASE).map((r) => r.id);
+      if (oldIds.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: oldIds });
+      return;
+    }
     const netRules = [];
     const cosmetic = new Set();
     for (const src of EASYLIST_SOURCES) {
