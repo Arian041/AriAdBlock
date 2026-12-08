@@ -14,16 +14,19 @@
   const isYouTubeWatch = () => isYouTube && /\/watch/.test(location.pathname);
 
   // Hook monde MAIN : bloque window.open vers les domaines pub/redirect AVANT les scripts de la page.
-  // SAUF sur Twitch avec l'anti-détection active : un window.open modifié est détectable
-  // (window.open.toString()) et déclenche l'écran noir anti-adblock de Twitch.
-  const skipHookOnTwitch = isTwitch; // twitchProtect géré côté réseau ; ici on évite toute détection DOM
-  if (!skipHookOnTwitch) {
-    try {
-      const s = document.createElement("script");
-      s.src = chrome.runtime.getURL("lib/page-hook.js");
-      s.onload = () => s.remove();
-      (document.head || document.documentElement).appendChild(s);
-    } catch (e) { /* ignore */ }
+  // Le hook est injecté partout (y compris Twitch) : sur Twitch il ne patch PAS
+  // window.open (détectable) mais peut nettoyer les playlists m3u8 (voir data-ari-twitch-skip).
+  try {
+    const s = document.createElement("script");
+    s.src = chrome.runtime.getURL("lib/page-hook.js");
+    s.onload = () => s.remove();
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* ignore */ }
+
+  // Flag lu par le page-hook (monde MAIN) pour activer le nettoyage m3u8 sur Twitch.
+  function syncTwitchSkipFlag() {
+    const on = isTwitch && state.enabled && state.blockAds && state.twitchAdSkip;
+    document.documentElement.dataset.ariTwitchSkip = on ? "1" : "0";
   }
 
   // ---------- État lu depuis le stockage (une seule lecture, puis écoute des changements) ----------
@@ -35,12 +38,13 @@
     blockRedirects: true,
     blockSponsor: true,
     twitchProtect: true,
+    twitchAdSkip: true,
     debugLog: false,
     siteDisabled: false
   };
 
   chrome.storage.sync.get(
-    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, debugLog: false, disabledSites: [] },
+    { enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, debugLog: false, disabledSites: [] },
     (cfg) => {
       state.enabled = cfg.enabled;
       state.blockAds = cfg.blockAds;
@@ -49,8 +53,10 @@
       state.blockRedirects = cfg.blockRedirects;
       state.blockSponsor = cfg.blockSponsor;
       state.twitchProtect = cfg.twitchProtect;
+      state.twitchAdSkip = cfg.twitchAdSkip;
       state.debugLog = cfg.debugLog;
       state.siteDisabled = (cfg.disabledSites || []).includes(host);
+      syncTwitchSkipFlag();
       applyState();
     }
   );
@@ -58,14 +64,14 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     let dirty = false;
-    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor", "twitchProtect", "debugLog"]) {
+    for (const k of ["enabled", "blockAds", "blockCookies", "blockYouTube", "blockRedirects", "blockSponsor", "twitchProtect", "twitchAdSkip", "debugLog"]) {
       if (changes[k]) { state[k] = changes[k].newValue; dirty = true; }
     }
     if (changes.disabledSites) {
       state.siteDisabled = (changes.disabledSites.newValue || []).includes(host);
       dirty = true;
     }
-    if (dirty) applyState();
+    if (dirty) { syncTwitchSkipFlag(); applyState(); }
   });
 
   // ---------- Masquage cosmétique intelligent (JS, pas CSS pur) ----------

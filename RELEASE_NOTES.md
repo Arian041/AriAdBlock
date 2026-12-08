@@ -1,3 +1,14 @@
+# AriAdblock v1.3.0 — « Twitch : saut des pubs sans allow-all »
+
+Nouveau mode Twitch basé sur l'étude de uBlock Origin / uBOL / Brave (scriptlets + réécriture de contenu) :
+
+- **Nettoyage des playlists m3u8 dans le contexte page** (`lib/page-hook.js`) : les segments pub (marqueurs SCTE-35 `#EXT-X-CUE-OUT`/`CUE-IN`, URLs « stitched »/ad) sont retirés de la playlist HLS avant parsing par le lecteur — aucune requête bloquée, donc indétectable par l'anti-adblock.
+- **Règles réseau ciblées** au lieu du passe-tout : seuls `gql.twitch.tv` et `ttvnw.net` (pipeline lecteur) sont autorisés en session ; `ads.twitch.tv` et le reste restent bloqués par le ruleset statique.
+- **Nouveau toggle** dans la popup : « Sauter les pubs Twitch (m3u8) » (`twitchAdSkip`, activé par défaut). L'ancien mode « anti-détection » (allowAllRequests) reste disponible via le toggle Twitch existant.
+- Le page-hook n'est plus ignoré sur Twitch : il ne patch `window.open` que hors Twitch.
+
+---
+
 # AriAdblock v1.2.0 — « Performance & benchmark »
 
 Basé sur l'étude (reverse engineering) de uBlock Origin, Brave (adblock-rust) et uBlock Origin Lite :

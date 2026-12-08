@@ -10,6 +10,7 @@ const els = {
   sponsor: $("sponsorToggle"),
   redirect: $("redirectToggle"),
   twitch: $("twitchToggle"),
+  twitchSkip: $("twitchSkipToggle"),
   siteName: $("siteName"),
   siteToggle: $("siteToggle"),
   statAds: $("statAds"),
@@ -37,6 +38,7 @@ function render(cfg) {
   els.sponsor.checked = cfg.blockSponsor;
   els.redirect.checked = cfg.blockRedirects;
   els.twitch.checked = cfg.twitchProtect;
+  els.twitchSkip.checked = cfg.twitchAdSkip;
   document.body.classList.toggle("off", !cfg.enabled);
   const disabled = (cfg.disabledSites || []).includes(host);
   els.siteToggle.textContent = disabled ? "Autorisé" : "Bloqué";
@@ -48,7 +50,7 @@ async function load() {
   host = currentTab?.url ? new URL(currentTab.url).hostname : "";
   els.siteName.textContent = host || "page interne";
   const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, disabledSites: []
+    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
   });
   render(cfg);
 
@@ -64,7 +66,7 @@ async function load() {
 async function set(key, value) {
   await chrome.storage.sync.set({ [key]: value });
   const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, disabledSites: []
+    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
   });
   render(cfg);
 }
@@ -76,6 +78,7 @@ els.yt.addEventListener("change", () => set("blockYouTube", els.yt.checked));
 els.sponsor.addEventListener("change", () => set("blockSponsor", els.sponsor.checked));
 els.redirect.addEventListener("change", () => set("blockRedirects", els.redirect.checked));
 els.twitch.addEventListener("change", () => set("twitchProtect", els.twitch.checked));
+els.twitchSkip.addEventListener("change", () => set("twitchAdSkip", els.twitchSkip.checked));
 
 els.siteToggle.addEventListener("click", async () => {
   const { disabledSites = [] } = await chrome.storage.sync.get("disabledSites");
@@ -87,7 +90,7 @@ els.siteToggle.addEventListener("click", async () => {
   }
   await chrome.storage.sync.set({ disabledSites: next });
   const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, disabledSites: []
+    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
   });
   render(cfg);
 });

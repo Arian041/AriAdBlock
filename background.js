@@ -12,6 +12,7 @@ const DEFAULTS = {
   blockRedirects: true,
   blockSponsor: true,
   twitchProtect: true,
+  twitchAdSkip: true,
   disabledSites: []
 };
 
@@ -382,7 +383,7 @@ const TWITCH_CRITICAL_DOMAINS = [
 
 async function refreshTwitchProtect() {
   return withDnr(async () => {
-    const cfg = await chrome.storage.sync.get({ enabled: true, twitchProtect: true });
+    const cfg = await chrome.storage.sync.get({ enabled: true, twitchProtect: true, twitchAdSkip: true });
     const old = await chrome.declarativeNetRequest.getSessionRules();
     const removeIds = old.filter((r) => r.id >= TWITCH_SESSION_BASE).map((r) => r.id);
     if (!(cfg.enabled && cfg.twitchProtect)) {
@@ -391,6 +392,26 @@ async function refreshTwitchProtect() {
       }
       return;
     }
+    // Mode « saut des pubs m3u8 » (par défaut) : PAS de passe-tout total.
+    // On autorise uniquement le pipeline critique du lecteur (API GQL + CDN vidéo
+    // ttvnw.net) ; les segments pub sont retirés des playlists m3u8 par le
+    // page-hook (contexte page), donc aucune requête pub n'est bloquée côté
+    // réseau → indétectable par l'anti-adblock. Le reste (ads.twitch.tv, etc.)
+    // reste bloqué par le ruleset statique.
+    if (cfg.twitchAdSkip) {
+      const addRules = ["gql.twitch.tv", "ttvnw.net"].map((d, i) => ({
+        id: TWITCH_SESSION_BASE + i,
+        priority: 100,
+        action: { type: "allow" },
+        condition: {
+          requestDomains: [d],
+          resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
+        }
+      }));
+      await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: removeIds, addRules });
+      return;
+    }
+    // Mode « protection anti-détection » classique : passe-tout total sur twitch.tv.
     const addRules = TWITCH_CRITICAL_DOMAINS.map((d, i) => ({
       id: TWITCH_SESSION_BASE + i,
       priority: 100,
@@ -400,8 +421,6 @@ async function refreshTwitchProtect() {
         resourceTypes: ["script", "xmlhttprequest", "sub_frame", "ping", "image", "media", "font", "stylesheet", "websocket", "other"]
       }
     }));
-    // Passe-tout total sur twitch.tv (équivalent « Autorisé ») : aucune requête
-    // bloquée côté Twitch, donc aucune détection possible par le player.
     addRules.push({
       id: TWITCH_SESSION_BASE + 100,
       priority: 100,
@@ -414,7 +433,7 @@ async function refreshTwitchProtect() {
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && (changes.twitchProtect || changes.enabled)) refreshTwitchProtect();
+  if (area === "sync" && (changes.twitchProtect || changes.twitchAdSkip || changes.enabled)) refreshTwitchProtect();
 });
 chrome.runtime.onStartup.addListener(refreshTwitchProtect);
 chrome.runtime.onInstalled.addListener(refreshTwitchProtect);
