@@ -1,3 +1,13 @@
+# AriAdblock v1.3.1 — « UI simplifiée »
+
+La popup passe de 7 à 5 toggles, sans contradictions possibles :
+
+- **YouTube (pubs + sponsors)** : un seul toggle pilote pubs vidéo et segments SponsorBlock.
+- **Twitch (saut des pubs m3u8)** : un seul toggle Twitch ; l'ancien mode « anti-détection » (allow-all) n'est plus exposé dans l'UI.
+- Suppression des toggles « Segments sponsorisés » et « Twitch (anti-détection) » séparés.
+
+---
+
 # AriAdblock v1.3.0 — « Twitch : saut des pubs sans allow-all »
 
 Nouveau mode Twitch basé sur l'étude de uBlock Origin / uBOL / Brave (scriptlets + réécriture de contenu) :

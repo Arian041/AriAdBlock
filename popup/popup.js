@@ -7,9 +7,7 @@ const els = {
   ads: $("adsToggle"),
   cookies: $("cookiesToggle"),
   yt: $("ytToggle"),
-  sponsor: $("sponsorToggle"),
   redirect: $("redirectToggle"),
-  twitch: $("twitchToggle"),
   twitchSkip: $("twitchSkipToggle"),
   siteName: $("siteName"),
   siteToggle: $("siteToggle"),
@@ -35,9 +33,7 @@ function render(cfg) {
   els.ads.checked = cfg.blockAds;
   els.cookies.checked = cfg.blockCookies;
   els.yt.checked = cfg.blockYouTube;
-  els.sponsor.checked = cfg.blockSponsor;
   els.redirect.checked = cfg.blockRedirects;
-  els.twitch.checked = cfg.twitchProtect;
   els.twitchSkip.checked = cfg.twitchAdSkip;
   document.body.classList.toggle("off", !cfg.enabled);
   const disabled = (cfg.disabledSites || []).includes(host);
@@ -50,7 +46,7 @@ async function load() {
   host = currentTab?.url ? new URL(currentTab.url).hostname : "";
   els.siteName.textContent = host || "page interne";
   const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
+    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, twitchAdSkip: true, disabledSites: []
   });
   render(cfg);
 
@@ -63,22 +59,24 @@ async function load() {
   els.statRedirects.textContent = c.redirects;
 }
 
-async function set(key, value) {
-  await chrome.storage.sync.set({ [key]: value });
-  const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
-  });
+const DEFAULTS = {
+  enabled: true, blockAds: true, blockCookies: true, blockYouTube: true,
+  blockRedirects: true, twitchAdSkip: true, disabledSites: []
+};
+
+async function set(changes) {
+  await chrome.storage.sync.set(changes);
+  const cfg = await chrome.storage.sync.get(DEFAULTS);
   render(cfg);
 }
 
-els.master.addEventListener("change", () => set("enabled", els.master.checked));
-els.ads.addEventListener("change", () => set("blockAds", els.ads.checked));
-els.cookies.addEventListener("change", () => set("blockCookies", els.cookies.checked));
-els.yt.addEventListener("change", () => set("blockYouTube", els.yt.checked));
-els.sponsor.addEventListener("change", () => set("blockSponsor", els.sponsor.checked));
-els.redirect.addEventListener("change", () => set("blockRedirects", els.redirect.checked));
-els.twitch.addEventListener("change", () => set("twitchProtect", els.twitch.checked));
-els.twitchSkip.addEventListener("change", () => set("twitchAdSkip", els.twitchSkip.checked));
+els.master.addEventListener("change", () => set({ enabled: els.master.checked }));
+els.ads.addEventListener("change", () => set({ blockAds: els.ads.checked }));
+els.cookies.addEventListener("change", () => set({ blockCookies: els.cookies.checked }));
+// Un seul toggle YouTube pilote pubs vidéo ET segments SponsorBlock (pas de contradiction possible)
+els.yt.addEventListener("change", () => set({ blockYouTube: els.yt.checked, blockSponsor: els.yt.checked }));
+els.redirect.addEventListener("change", () => set({ blockRedirects: els.redirect.checked }));
+els.twitchSkip.addEventListener("change", () => set({ twitchAdSkip: els.twitchSkip.checked }));
 
 els.siteToggle.addEventListener("click", async () => {
   const { disabledSites = [] } = await chrome.storage.sync.get("disabledSites");
@@ -89,9 +87,7 @@ els.siteToggle.addEventListener("click", async () => {
     next = [...disabledSites, host];
   }
   await chrome.storage.sync.set({ disabledSites: next });
-  const cfg = await chrome.storage.sync.get({
-    enabled: true, blockAds: true, blockCookies: true, blockYouTube: true, blockRedirects: true, blockSponsor: true, twitchProtect: true, twitchAdSkip: true, disabledSites: []
-  });
+  const cfg = await chrome.storage.sync.get(DEFAULTS);
   render(cfg);
 });
 
