@@ -859,12 +859,13 @@
   }
 
   function startTwitchBlocker() {
-    if (!isTwitch || !state.blockAds || twitchTimer) return;
+    if (!isTwitch || !state.twitchAdSkip || twitchTimer) return;
     injectTwitchOverlayFix();
     twitchTimer = setInterval(() => {
       // Détection d'abord (même si la <video> est introuvable : player IVS en Shadow DOM profond)
       const ad = twitchAdPlaying();
-      const videos = deepQueryAll("video");
+      let videos = deepQueryAll("video");
+      if (!videos.length) videos = [...document.querySelectorAll("video")];
       if (ad) {
         for (const v of videos) {
           if (!v.muted) { v.muted = true; wasMutedByUs = true; }
@@ -920,7 +921,9 @@
     if (active && state.blockAds) startCosmeticHider(); else stopCosmeticHider();
     if (active && state.blockCookies) { injectCookieCSS(); hideCookieBanners(); } else { removeCookieCSS(); restoreCookieHiding(); }
     if (active && isYouTube && (state.blockYouTube || state.blockSponsor)) startYouTubeBlocker(); else stopYouTubeBlocker();
-    if (active && isTwitch && state.blockAds) startTwitchBlocker(); else stopTwitchBlocker();
+    // Le toggle Twitch dédié pilote le bloqueur Twitch, indépendamment du toggle
+    // global « Publicités » (sinon il ne démarre jamais si Publicités est OFF).
+    if (active && isTwitch && state.twitchAdSkip) startTwitchBlocker(); else stopTwitchBlocker();
     if (active && state.blockRedirects) startRedirectBlocker(); else stopRedirectBlocker();
     observe();
   }

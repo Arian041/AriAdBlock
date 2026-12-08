@@ -1,3 +1,10 @@
+# AriAdblock v1.3.5 — « Toggle Twitch autonome »
+
+- **Bug** : le bloqueur Twitch exigeait `blockAds` (toggle « Publicités ») — avec Publicités OFF et only le toggle Twitch ON, rien ne démarrait (vu en capture : compteurs à 0). Corrigé : le bloqueur Twitch est piloté par `twitchAdSkip` seul.
+- Recherche de la `<video>` plus robuste (Shadow DOM + light DOM en fallback) pour le mute des pubs SSAI.
+
+---
+
 # AriAdblock v1.3.4 — « Twitch : zéro détection anti-adblock »
 
 Retours sandbox (tests/twitch-sandbox.mjs, 8/8 PASS) après signalement de l'anti-adblock :
