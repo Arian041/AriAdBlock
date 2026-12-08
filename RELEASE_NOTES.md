@@ -1,3 +1,20 @@
+# AriAdblock v1.4.2 — « Hook du WASM Worker IVS (vraie source des m3u8) »
+
+Analyse de la console Twitch : le player **Amazon IVS** récupère les playlists m3u8
+depuis un **WASM Worker** — le hook `fetch` de la page ne les voyait jamais.
+Port de la technique `hookWorkerFetch` de vaft/TwitchAdSolutions :
+
+- `window.Worker` est wrappé (avec `toString()` usurpé, anti-détection) ; le blob du
+  wasmworker est réécrit pour déléguer ses requêtes `.m3u8` vers le thread principal
+  (`FetchRequest`/`FetchResponse`).
+- Le thread principal strippe les segments pub (`stitched-ad`, CUE-OUT/IN, PREFETCH)
+  avant de rendre la playlist au worker.
+- Clean-stream `player=embed` réservé à la playlist master ; médias = strip seul.
+- Fallback content script conservé (mute + overlay masqué + badge).
+- Sandbox : 10/10 tests (`tests/twitch-sandbox.mjs`).
+
+---
+
 # AriAdblock v1.4.1 — « Fix voile noir Twitch »
 
 Analyse approfondie de TwitchAdSolutions (issues.md : « Long black screen during ads »)

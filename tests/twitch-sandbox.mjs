@@ -41,6 +41,9 @@ function makeEnv(hostname) {
   sandbox.window = sandbox;
   sandbox.window.fetch = fakeFetch;
   sandbox.window.open = fakeOpen;
+  sandbox.window.Worker = class Worker {};
+  sandbox.Blob = class Blob { constructor(parts) { this.parts = parts; } };
+  sandbox.URL = Object.assign(function URL(u) { return new URL(u); }, URL, { createObjectURL: () => "blob:fake" });
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   return { sandbox, fakeFetch, fakeOpen, xhrProto, documentElement };
@@ -61,6 +64,9 @@ check("twitch.tv: fetch patché MAIS toString() usurpé (natif)",
   tw.sandbox.window.fetch !== tw.fakeFetch && tw.sandbox.window.fetch.toString().includes("[native code]"));
 check("twitch.tv: XHR.send patché MAIS toString() usurpé (natif)",
   tw.sandbox.XMLHttpRequest.prototype.send !== tw.xhrProto.send && tw.sandbox.XMLHttpRequest.prototype.send.toString().includes("[native code]"));
+// Worker wrappé (délégation fetch du WASM IVS) mais toString natif
+check("twitch.tv: Worker wrappé MAIS toString() usurpé (natif)",
+  typeof tw.sandbox.window.Worker === "function" && tw.sandbox.window.Worker.toString().includes("[native code]"));
 check("twitch.tv: stripAdSegments exposé pour tests",
   typeof tw.sandbox.window.__ariStripAdSegments === "function");
 
