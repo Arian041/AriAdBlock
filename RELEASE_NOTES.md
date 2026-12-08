@@ -1,3 +1,16 @@
+# AriAdblock v1.3.2 — « Twitch SSAI : détection/mute corrigés »
+
+Correctifs pour les pubs Twitch insérées côté serveur (SSAI), où le flux pub est
+stitché dans la vidéo (le nettoyage m3u8 ne s'applique qu'aux pubs client-side) :
+
+- Détection des overlays pub **à travers le Shadow DOM** du player (`deepQueryAll`)
+  + repli par texte « Publicité (0:09) » dans tout le lecteur.
+- **Mute de toutes les `<video>`** (y compris Shadow DOM) + `volume = 0` pendant la pub,
+  restauration propre à la fin.
+- Masquage renforcé : countdown, label, bannières animées, CTA « En savoir plus » de l'overlay pub.
+
+---
+
 # AriAdblock v1.3.1 — « UI simplifiée »
 
 La popup passe de 7 à 5 toggles, sans contradictions possibles :

@@ -799,13 +799,17 @@
   ];
   const AD_TEXT_RE = /(publicit[ée]\s*[:(]?\s*\d{1,2}[:.]\d{2}|ad\s*\d{1,2}:\d{2}|ad break|advertisement|advertisement break|\bads?\s+\d+\s*of\s*\d+\b)/i;
   function twitchAdPlaying() {
+    // Sélecteurs pub : on traverse aussi le Shadow DOM (le player Twitch y est)
     for (const sel of TWITCH_AD_SELECTORS) {
-      const el = document.querySelector(sel);
-      if (el && el.offsetParent !== null) return true;
+      let els;
+      try { els = deepQueryAll(sel); } catch (e) { els = [...document.querySelectorAll(sel)]; }
+      for (const el of els) {
+        if (el.offsetParent !== null || (el.getClientRects && el.getClientRects().length)) return true;
+      }
     }
-    // Repli : texte de pub dans le lecteur, puis dans toute la page
+    // Repli : texte de pub ("Publicité (0:09)", "Ad 0:09"…) dans le lecteur puis la page
     const scopes = [
-      document.querySelector('[data-a-target="player-overlay"], [class*="video-player"], [class*="player"]'),
+      ...deepQueryAll('[data-a-target="player-overlay"], [class*="video-player"], [class*="player"]'),
       document.body
     ];
     for (const sc of scopes) {
@@ -839,6 +843,11 @@
       '[class*="player-overlay-background"]{display:none !important;}' +
       '[class*="player-overlay-ad"]{display:none !important;}' +
       '[data-a-target="player-overlay-ad"]{display:none !important;}' +
+      '[data-a-target="video-ad-countdown"],[class*="video-ad-countdown"]{display:none !important;}' +
+      '[data-a-target="video-ad-label"],[class*="video-ad-label"]{display:none !important;}' +
+      '[data-a-target="animated-ad-banner"],[data-a-target="player-ad-banner"]{display:none !important;}' +
+      '[class*="video-ad"],[class*="ad-banner"],[id*="ad-banner"]{display:none !important;}' +
+      '[data-a-target="player-overlay"] [class*="ad"]{opacity:0 !important;pointer-events:none !important;}' +
       '[class*="adblock-detected"],[id*="adblock-detected"]{display:none !important;}';
     (document.head || document.documentElement).appendChild(twitchOverlayStyle);
   }
@@ -850,14 +859,21 @@
     if (!isTwitch || !state.blockAds || twitchTimer) return;
     injectTwitchOverlayFix();
     twitchTimer = setInterval(() => {
-      const video = document.querySelector("video");
-      if (!video) return;
+      // Toutes les vidéos, y compris dans le Shadow DOM du player Twitch
+      const videos = deepQueryAll("video");
+      if (!videos.length) return;
       if (twitchAdPlaying()) {
-        if (!video.muted) { video.muted = true; wasMutedByUs = true; }
+        for (const v of videos) {
+          if (!v.muted) { v.muted = true; wasMutedByUs = true; }
+          try { v.volume = 0; } catch (e) {}
+        }
         showAdBadge(true);
         counters.yt++;
       } else {
-        if (wasMutedByUs) { video.muted = false; wasMutedByUs = false; }
+        if (wasMutedByUs) {
+          for (const v of videos) { v.muted = false; try { v.volume = 1; } catch (e) {} }
+          wasMutedByUs = false;
+        }
         showAdBadge(false);
       }
       reportCounts();
@@ -867,8 +883,10 @@
     if (twitchTimer) { clearInterval(twitchTimer); twitchTimer = null; }
     removeTwitchOverlayFix();
     showAdBadge(false);
-    const video = document.querySelector("video");
-    if (video && wasMutedByUs) { video.muted = false; wasMutedByUs = false; }
+    if (wasMutedByUs) {
+      for (const v of deepQueryAll("video")) { v.muted = false; try { v.volume = 1; } catch (e) {} }
+      wasMutedByUs = false;
+    }
   }
 
   // ---------- Déblocage permanent du scroll ----------
