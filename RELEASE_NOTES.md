@@ -1,3 +1,15 @@
+# AriAdblock v1.4.3 — « Garde bord live (anti-stall) »
+
+La console montrait `Playhead stalling` : le strip pouvait retirer le **dernier
+segment live** de la playlist, ce qui fait bloquer le player (écran noir /
+buffering infini). Port de la garde `isLastSegmentLive` de vaft :
+
+- Si le dernier `#EXTINF` de la playlist contient `,live`, la playlist n'est **pas**
+  modifiée (le strip n'est appliqué que sur les playlists VOD / non-live).
+- Sandbox : 11/11 tests (dont « playlist live non strippée »).
+
+---
+
 # AriAdblock v1.4.2 — « Hook du WASM Worker IVS (vraie source des m3u8) »
 
 Analyse de la console Twitch : le player **Amazon IVS** récupère les playlists m3u8

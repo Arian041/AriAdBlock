@@ -100,6 +100,9 @@ check("m3u8: lignes PREFETCH vidées", !cleaned.includes("PREFETCH:https"));
 check("m3u8: segments légitimes conservés", cleaned.includes("seg1.ts") && cleaned.includes("seg2.ts"));
 const m3u8Clean = "#EXTM3U\n#EXTINF:6.0,\nseg1.ts\n#EXT-X-ENDLIST\n";
 check("m3u8 propre: inchangé", strip(m3u8Clean) === m3u8Clean);
+// Garde bord live (vaft) : playlist live avec pub ne doit PAS être strippée (évite le stall)
+const m3u8Live = "#EXTM3U\n#EXTINF:6.0,\nseg1.ts\n#EXT-X-CUE-OUT:30.0\n#EXTINF:6.0,\nstitched-ad.ts\n#EXT-X-CUE-IN\n#EXTINF:2.0,live\nseg-live.ts\n";
+check("m3u8 live: NON strippée (garde bord live, anti-stall)", strip(m3u8Live) === m3u8Live);
 
 console.log(failures ? `\n${failures} test(s) en échec` : "\nTous les tests passent");
 process.exit(failures ? 1 : 0);
