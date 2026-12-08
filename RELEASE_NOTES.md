@@ -1,3 +1,15 @@
+# AriAdblock v1.4.0 — « Intégration de TwitchAdSolutions (strip/vaft) »
+
+Port du projet communautaire **TwitchAdSolutions** (strip/vaft) dans le page-hook, actif uniquement sur Twitch avec le toggle ON :
+
+- **Strip des playlists m3u8** : segments `stitched-ad` et blocs `CUE-OUT/CUE-IN` retirés, lignes `PREFETCH` vidées, URLs de tracking de l'overlay neutralisées (`X-TV-TWITCH-AD-URL` → twitch.tv).
+- **Clean-stream (technique vaft)** : si la playlist contient des pubs, on tente d'abord la variante `player=embed` de l'URL usher (souvent sans pub) avant de stripper.
+- **Anti-détection renforcée** : `window.open` jamais patché sur Twitch ; `fetch`/`XHR.send` patchés avec `toString()` usurpé ("[native code]").
+- Fallback content script conservé : mute + masquage overlay + badge pour les pubs SSAI non strippables.
+- Sandbox mise à jour : 9/9 tests (`tests/twitch-sandbox.mjs`).
+
+---
+
 # AriAdblock v1.3.5 — « Toggle Twitch autonome »
 
 - **Bug** : le bloqueur Twitch exigeait `blockAds` (toggle « Publicités ») — avec Publicités OFF et only le toggle Twitch ON, rien ne démarrait (vu en capture : compteurs à 0). Corrigé : le bloqueur Twitch est piloté par `twitchAdSkip` seul.

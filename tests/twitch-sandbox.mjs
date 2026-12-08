@@ -57,10 +57,10 @@ const tw = makeEnv("www.twitch.tv");
 vm.runInContext(hookSrc, tw.sandbox);
 check("twitch.tv: window.open non patché (toString natif)",
   tw.sandbox.window.open === tw.fakeOpen && /\[native code\]|function open/.test(tw.sandbox.window.open.toString()));
-check("twitch.tv: fetch non patché (même référence)",
-  tw.sandbox.window.fetch === tw.fakeFetch);
-check("twitch.tv: XMLHttpRequest.prototype.send non patché",
-  tw.sandbox.XMLHttpRequest.prototype.send === tw.xhrProto.send || !("__ariUrl" in tw.xhrProto));
+check("twitch.tv: fetch patché MAIS toString() usurpé (natif)",
+  tw.sandbox.window.fetch !== tw.fakeFetch && tw.sandbox.window.fetch.toString().includes("[native code]"));
+check("twitch.tv: XHR.send patché MAIS toString() usurpé (natif)",
+  tw.sandbox.XMLHttpRequest.prototype.send !== tw.xhrProto.send && tw.sandbox.XMLHttpRequest.prototype.send.toString().includes("[native code]"));
 check("twitch.tv: stripAdSegments exposé pour tests",
   typeof tw.sandbox.window.__ariStripAdSegments === "function");
 
@@ -79,16 +79,18 @@ const m3u8Ad = [
   "seg1.ts",
   "#EXT-X-CUE-OUT:30.0",
   "#EXTINF:6.0,",
-  "ad-stiched-1.ts",
+  "https://video-weaver.fra01.hls.ttvnw.net/v1/segment/stitched-ad-1.ts",
   "#EXTINF:6.0,",
-  "ad-stiched-2.ts",
+  "https://video-weaver.fra01.hls.ttvnw.net/v1/segment/stitched-ad-2.ts",
   "#EXT-X-CUE-IN",
+  "#EXT-X-TWITCH-PREFETCH:https://video-weaver.fra01.hls.ttvnw.net/v1/segment/stitched-ad-3.ts",
   "#EXTINF:6.0,",
   "seg2.ts",
   "#EXT-X-ENDLIST",
 ].join("\n");
 const cleaned = strip(m3u8Ad);
-check("m3u8: segments pub CUE-OUT/IN retirés", !cleaned.includes("ad-stiched"));
+check("m3u8: segments pub stitched-ad retirés", !cleaned.includes("stitched-ad"));
+check("m3u8: lignes PREFETCH vidées", !cleaned.includes("PREFETCH:https"));
 check("m3u8: segments légitimes conservés", cleaned.includes("seg1.ts") && cleaned.includes("seg2.ts"));
 const m3u8Clean = "#EXTM3U\n#EXTINF:6.0,\nseg1.ts\n#EXT-X-ENDLIST\n";
 check("m3u8 propre: inchangé", strip(m3u8Clean) === m3u8Clean);
