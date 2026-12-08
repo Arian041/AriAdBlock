@@ -366,6 +366,9 @@
     for (const sel of sels) {
       document.querySelectorAll(sel).forEach((el) => {
         if (el.style.display === "none") return;
+        // Garde : jamais un formulaire de connexion (champ mot de passe ou texte « connexion »)
+        if (el.querySelector('input[type="password"]')) return;
+        if (/connexion|se connecter|log ?in|sign ?up|inscription/i.test(el.innerText || "")) return;
         // Garde "ressemble à un bandeau" : jamais un conteneur d'appli
         // (plein écran avec beaucoup d'enfants, ou contenant une vidéo)
         if (!el.querySelector("video")) {
@@ -859,10 +862,10 @@
     if (!isTwitch || !state.blockAds || twitchTimer) return;
     injectTwitchOverlayFix();
     twitchTimer = setInterval(() => {
-      // Toutes les vidéos, y compris dans le Shadow DOM du player Twitch
+      // Détection d'abord (même si la <video> est introuvable : player IVS en Shadow DOM profond)
+      const ad = twitchAdPlaying();
       const videos = deepQueryAll("video");
-      if (!videos.length) return;
-      if (twitchAdPlaying()) {
+      if (ad) {
         for (const v of videos) {
           if (!v.muted) { v.muted = true; wasMutedByUs = true; }
           try { v.volume = 0; } catch (e) {}
@@ -908,9 +911,10 @@
 
   // ---------- Application de l'état ----------
   function applyState() {
-    // Twitch + anti-détection ON = on ne touche à RIEN sur twitch.tv
-    // (équivalent d'un site « Autorisé », pour éviter toute détection)
-    const twitchOff = isTwitch && state.twitchProtect;
+    // Twitch : le mode « saut m3u8 » (twitchAdSkip, par défaut) laisse le content
+    // script actif. Ce n'est que si twitchAdSkip est OFF (mode legacy anti-détection)
+    // qu'on ne touche à rien sur twitch.tv.
+    const twitchOff = isTwitch && state.twitchProtect && !state.twitchAdSkip;
     if (state.enabled && !state.siteDisabled && !twitchOff) injectScrollUnlock();
     const active = state.enabled && !state.siteDisabled && !twitchOff;
     if (active && state.blockAds) startCosmeticHider(); else stopCosmeticHider();

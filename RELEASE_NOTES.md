@@ -1,3 +1,11 @@
+# AriAdblock v1.3.3 — « Fix activation Twitch + popup de connexion »
+
+- **Bug principal** : `twitchProtect` (toujours true par défaut) désactivait tout le content script sur Twitch → le bloqueur pub ne démarrait jamais. Corrigé : le mode « saut m3u8 » (`twitchAdSkip`) laisse le content script actif ; le mode legacy n'est actif que si `twitchAdSkip` est OFF.
+- Le timer Twitch détecte la pub **avant** de chercher la `<video>` (le player Amazon IVS la cache dans un Shadow DOM profond) puis mute toutes les vidéos trouvées.
+- **Popup de connexion Twitch** : garde ajoutée dans `hideCookieBanners` — aucun masquage d'élément contenant un champ mot de passe ou un texte « connexion / log in / sign up ».
+
+---
+
 # AriAdblock v1.3.2 — « Twitch SSAI : détection/mute corrigés »
 
 Correctifs pour les pubs Twitch insérées côté serveur (SSAI), où le flux pub est
