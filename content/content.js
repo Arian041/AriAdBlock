@@ -135,12 +135,38 @@
   // Filtres cosmétiques externes : EasyList (storage.local) + filtres perso par site
   let easylistCosmetic = [];
   let customCosmetic = [];
+  // Feuille de style unique injectée dans le <head> : le moteur CSS natif du
+  // navigateur applique les sélecteurs (O(1) par sélecteur, DOM dynamique géré
+  // nativement) — bien plus rapide qu'une boucle JS par élément (technique
+  // uBlock Origin / Brave cosmetic cache).
+  let cosmeticStyle = null;
+  function injectCosmeticStyle() {
+    if (!state.blockAds) { removeCosmeticStyle(); return; }
+    // EasyList + filtres perso uniquement : les sélecteurs internes (F.*)
+    // restent traités en JS car ils nécessitent les gardes isProtected().
+    // On exclut Twitch/YouTube et les iframes cross-origin (page noire sinon).
+    if (isTwitch || isYouTube || window !== window.top) { removeCosmeticStyle(); return; }
+    const sels = [...easylistCosmetic.slice(0, 8000), ...customCosmetic].map(ci).filter(Boolean);
+    if (!sels.length) { removeCosmeticStyle(); return; }
+    if (!cosmeticStyle) {
+      cosmeticStyle = document.createElement("style");
+      cosmeticStyle.id = "ariadblock-cosmetic";
+      (document.head || document.documentElement).appendChild(cosmeticStyle);
+    }
+    const css = sels.join(",\n") + "{display:none !important;}\n";
+    if (cosmeticStyle.textContent !== css) cosmeticStyle.textContent = css;
+  }
+  function removeCosmeticStyle() {
+    if (cosmeticStyle) { cosmeticStyle.remove(); cosmeticStyle = null; }
+  }
   function loadExtraCosmetic() {
     chrome.storage.local.get(["easylistCosmetic"], ({ easylistCosmetic: el }) => {
       easylistCosmetic = el || [];
+      injectCosmeticStyle();
     });
     chrome.storage.sync.get(["customFilters"], ({ customFilters }) => {
       customCosmetic = (customFilters && customFilters[host]) || [];
+      injectCosmeticStyle();
     });
   }
   loadExtraCosmetic();
@@ -240,6 +266,7 @@
   function stopCosmeticHider() {
     if (cosmeticTimer) { clearInterval(cosmeticTimer); cosmeticTimer = null; }
     if (easylistTimer) { clearInterval(easylistTimer); easylistTimer = null; }
+    removeCosmeticStyle();
     // Restauration : si on désactive les pubs, tout ce qu'on a masqué est réaffiché
     for (const el of hiddenEls) {
       if (el.isConnected) {

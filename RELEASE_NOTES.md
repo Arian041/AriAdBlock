@@ -1,3 +1,14 @@
+# AriAdblock v1.2.0 — « Performance & benchmark »
+
+Basé sur l'étude (reverse engineering) de uBlock Origin, Brave (adblock-rust) et uBlock Origin Lite :
+
+- **Benchmark comparatif** inclus (`tests/benchmark.mjs`, rapport dans `BENCHMARK.md`) : scan naïf vs index par tokens (uBlock/Brave) vs simulation DNR sur 50k règles EasyList et 100k requêtes.
+- **Cosmétiques accélérés** : une seule feuille de style injectée (`#ariadblock-cosmetic`) applique les ~8000 sélecteurs EasyList + filtres perso via le moteur CSS natif, au lieu d'une boucle JS par élément.
+- **Ruleset élargi** : +9 domaines de pistage/pub (googletagmanager, chartbeat, mixpanel, adskeeper, zedo, smartadserver, adsafeprotected, moatads, serving-sys, 2mdn, adition, propellerads) → 76 règles statiques.
+- Le matching réseau reste délégué au DNR natif de Chrome (stratégie la plus rapide en production).
+
+---
+
 # AriAdblock v1.1.0 — « Interface retravaillée »
 
 Amélioration de l'interface de l'extension :
