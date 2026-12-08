@@ -67,6 +67,26 @@ check("twitch.tv: XHR.send patché MAIS toString() usurpé (natif)",
 // Worker wrappé (délégation fetch du WASM IVS) mais toString natif
 check("twitch.tv: Worker wrappé MAIS toString() usurpé (natif)",
   typeof tw.sandbox.window.Worker === "function" && tw.sandbox.window.Worker.toString().includes("[native code]"));
+// Worker créé via blob: URL contenant le wasmworker IVS → doit être réécrit (shim injecté)
+// (environnement frais pour ne pas polluer les tests précédents)
+let createdWith = null;
+class FakeNativeWorker { constructor(u) { createdWith = u; } addEventListener() {} postMessage() {} }
+const tw2 = makeEnv("www.twitch.tv");
+tw2.sandbox.window.Worker = FakeNativeWorker;
+const xp = tw2.xhrProto;
+xp.overrideMimeType = function () {};
+xp.open = function (m, u) { this.__url = u; };
+xp.send = function () {
+  this.responseText = /^blob:/i.test(this.__url || "") && /twitch\.tv/i.test(this.__url || "")
+    ? "/* amazon-ivs-wasmworker content */ self.postMessage({});"
+    : "/* normal worker */";
+};
+vm.runInContext(hookSrc, tw2.sandbox);
+new tw2.sandbox.window.Worker("blob:https://www.twitch.tv/abc123");
+check("twitch.tv: worker IVS (blob:) réécrit avec le shim", createdWith === "blob:fake");
+createdWith = null;
+new tw2.sandbox.window.Worker("https://example.com/normal-worker.js");
+check("twitch.tv: worker non-IVS laissé tel quel", createdWith === "https://example.com/normal-worker.js");
 check("twitch.tv: stripAdSegments exposé pour tests",
   typeof tw.sandbox.window.__ariStripAdSegments === "function");
 

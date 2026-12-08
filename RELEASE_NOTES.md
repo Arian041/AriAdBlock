@@ -1,3 +1,15 @@
+# AriAdblock v1.4.4 — « Détection du worker IVS par son source (blob: URL) »
+
+Le hook Worker ne se déclenchait jamais : Twitch crée le wasmworker IVS via une
+**blob: URL**, donc filtrer sur l'URL ne matchait rien. Corrigé :
+
+- On lit le **source** de chaque worker (blob: ou http(s) same-origin, XHR synchrone)
+  et on injecte le shim uniquement si le source contient `wasmworker` / `amazon-ivs`.
+- Les workers non-IVS sont laissés tels quels.
+- Sandbox : 13/13 tests, dont « worker IVS en blob: réécrit » et « worker normal intact ».
+
+---
+
 # AriAdblock v1.4.3 — « Garde bord live (anti-stall) »
 
 La console montrait `Playhead stalling` : le strip pouvait retirer le **dernier
