@@ -1,3 +1,16 @@
+# AriAdblock v1.4.5 — « Twitch : zéro patch monde page (fix écran noir) »
+
+Symptôme constaté : la page Twitch devenait **noire au chargement** — le wrapper
+`window.Worker` (réécriture de blobs) faisait planter le bootstrap de Twitch.
+
+Décision : sur Twitch, le page-hook ne patch **plus rien** dans le monde MAIN
+(ni `window.open`, ni `fetch`/`XHR`, ni `Worker`) → page toujours stable, aucune
+détection possible. Le contournement des pubs passe exclusivement par le
+content script (monde isolé) : **mute + masquage de l'overlay + badge**.
+`stripAdSegments` reste dans le code et testé (sandbox 10/10 PASS) pour usage futur.
+
+---
+
 # AriAdblock v1.4.4 — « Détection du worker IVS par son source (blob: URL) »
 
 Le hook Worker ne se déclenchait jamais : Twitch crée le wasmworker IVS via une

@@ -58,35 +58,15 @@ const check = (name, cond) => {
 // --- 1. Environnement twitch.tv : rien ne doit être patché ---
 const tw = makeEnv("www.twitch.tv");
 vm.runInContext(hookSrc, tw.sandbox);
-check("twitch.tv: window.open non patché (toString natif)",
+check("twitch.tv: window.open non patché (natif)",
   tw.sandbox.window.open === tw.fakeOpen && /\[native code\]|function open/.test(tw.sandbox.window.open.toString()));
-check("twitch.tv: fetch patché MAIS toString() usurpé (natif)",
-  tw.sandbox.window.fetch !== tw.fakeFetch && tw.sandbox.window.fetch.toString().includes("[native code]"));
-check("twitch.tv: XHR.send patché MAIS toString() usurpé (natif)",
-  tw.sandbox.XMLHttpRequest.prototype.send !== tw.xhrProto.send && tw.sandbox.XMLHttpRequest.prototype.send.toString().includes("[native code]"));
-// Worker wrappé (délégation fetch du WASM IVS) mais toString natif
-check("twitch.tv: Worker wrappé MAIS toString() usurpé (natif)",
-  typeof tw.sandbox.window.Worker === "function" && tw.sandbox.window.Worker.toString().includes("[native code]"));
-// Worker créé via blob: URL contenant le wasmworker IVS → doit être réécrit (shim injecté)
-// (environnement frais pour ne pas polluer les tests précédents)
-let createdWith = null;
-class FakeNativeWorker { constructor(u) { createdWith = u; } addEventListener() {} postMessage() {} }
-const tw2 = makeEnv("www.twitch.tv");
-tw2.sandbox.window.Worker = FakeNativeWorker;
-const xp = tw2.xhrProto;
-xp.overrideMimeType = function () {};
-xp.open = function (m, u) { this.__url = u; };
-xp.send = function () {
-  this.responseText = /^blob:/i.test(this.__url || "") && /twitch\.tv/i.test(this.__url || "")
-    ? "/* amazon-ivs-wasmworker content */ self.postMessage({});"
-    : "/* normal worker */";
-};
-vm.runInContext(hookSrc, tw2.sandbox);
-new tw2.sandbox.window.Worker("blob:https://www.twitch.tv/abc123");
-check("twitch.tv: worker IVS (blob:) réécrit avec le shim", createdWith === "blob:fake");
-createdWith = null;
-new tw2.sandbox.window.Worker("https://example.com/normal-worker.js");
-check("twitch.tv: worker non-IVS laissé tel quel", createdWith === "https://example.com/normal-worker.js");
+// v1.4.5 : sur Twitch on ne patch PLUS RIEN dans le monde page (évite l'écran noir au chargement)
+check("twitch.tv: fetch non patché (anti écran noir)",
+  tw.sandbox.window.fetch === tw.fakeFetch);
+check("twitch.tv: XHR.send non patché (anti écran noir)",
+  tw.sandbox.XMLHttpRequest.prototype.send === undefined);
+check("twitch.tv: Worker non wrappé (anti écran noir)",
+  tw.sandbox.window.Worker.toString().includes("function Worker") || tw.sandbox.window.Worker.name === "Worker");
 check("twitch.tv: stripAdSegments exposé pour tests",
   typeof tw.sandbox.window.__ariStripAdSegments === "function");
 
