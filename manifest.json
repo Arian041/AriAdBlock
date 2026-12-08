@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AriAdblock — Bloque pubs, YouTube & cookies",
   "short_name": "AriAdblock",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Bloque toutes les publicités (y compris sur YouTube), les demandes de consentement aux cookies, de façon performante et simple.",
   "default_locale": "fr",
   "icons": {

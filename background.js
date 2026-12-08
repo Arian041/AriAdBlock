@@ -399,7 +399,12 @@ async function refreshTwitchProtect() {
     // réseau → indétectable par l'anti-adblock. Le reste (ads.twitch.tv, etc.)
     // reste bloqué par le ruleset statique.
     if (cfg.twitchAdSkip) {
-      const addRules = ["gql.twitch.tv", "ttvnw.net"].map((d, i) => ({
+      // On n'autorise pas seulement le player : aussi les domaines pub/tracking
+      // (ads.twitch.tv, amazon-adsystem.com…). Ainsi AUCUNE requête n'est bloquée
+      // côté Twitch (un ERR_BLOCKED_BY_CLIENT sur un domaine pub déclenche
+      // l'anti-adblock de Twitch). Le contournement visuel passe par le content
+      // script (mute + masquage overlay), indétectable.
+      const addRules = ["gql.twitch.tv", "ttvnw.net", "ads.twitch.tv", "amazon-adsystem.com", "supervisor.ext-twitch.tv"].map((d, i) => ({
         id: TWITCH_SESSION_BASE + i,
         priority: 100,
         action: { type: "allow" },

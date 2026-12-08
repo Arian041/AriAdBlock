@@ -1,3 +1,14 @@
+# AriAdblock v1.3.4 — « Twitch : zéro détection anti-adblock »
+
+Retours sandbox (tests/twitch-sandbox.mjs, 8/8 PASS) après signalement de l'anti-adblock :
+
+- **Plus aucun patch de `fetch`/`XHR`/`window.open` dans le monde MAIN sur Twitch** : un `fetch` modifié est détectable via `toString()` ("[native code]") et déclenchait l'anti-adblock. Le hook page n'y touche plus à rien.
+- **Zéro requête bloquée côté Twitch** en mode toggle : les règles de session autorisent aussi `ads.twitch.tv`, `amazon-adsystem.com`, `supervisor.ext-twitch.tv` (un `ERR_BLOCKED_BY_CLIENT` sur un domaine pub est détecté par Twitch).
+- Le contournement des pubs SSAI passe exclusivement par le content script (monde isolé, indétectable) : mute + masquage de l'overlay + badge.
+- `tests/twitch-sandbox.mjs` : vérifie que window.open/fetch/XHR restent natifs sur twitch.tv, que window.open est bien patché ailleurs, et que le nettoyage m3u8 (CUE-OUT/IN, stitched) fonctionne.
+
+---
+
 # AriAdblock v1.3.3 — « Fix activation Twitch + popup de connexion »
 
 - **Bug principal** : `twitchProtect` (toujours true par défaut) désactivait tout le content script sur Twitch → le bloqueur pub ne démarrait jamais. Corrigé : le mode « saut m3u8 » (`twitchAdSkip`) laisse le content script actif ; le mode legacy n'est actif que si `twitchAdSkip` est OFF.
