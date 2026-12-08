@@ -850,8 +850,10 @@
       '[data-a-target="video-ad-label"],[class*="video-ad-label"]{display:none !important;}' +
       '[data-a-target="animated-ad-banner"],[data-a-target="player-ad-banner"]{display:none !important;}' +
       '[class*="video-ad"],[class*="ad-banner"],[id*="ad-banner"]{display:none !important;}' +
-      '[data-a-target="player-overlay"] [class*="ad"]{opacity:0 !important;pointer-events:none !important;}' +
-      '[class*="adblock-detected"],[id*="adblock-detected"]{display:none !important;}';
+      '[class*="adblock-detected"],[id*="adblock-detected"]{display:none !important;}' +
+      // Voile noir générique : tout overlay du player est neutralisé quand une pub est détectée
+      'html[data-ari-ad] [data-a-target="player-overlay"],' +
+      'html[data-ari-ad] [class*="player-overlay"]{opacity:0 !important;pointer-events:none !important;}';
     (document.head || document.documentElement).appendChild(twitchOverlayStyle);
   }
   function removeTwitchOverlayFix() {
@@ -871,6 +873,7 @@
           if (!v.muted) { v.muted = true; wasMutedByUs = true; }
           try { v.volume = 0; } catch (e) {}
         }
+        document.documentElement.dataset.ariAd = "1"; // masque le voile noir (overlay player)
         showAdBadge(true);
         counters.yt++;
       } else {
@@ -878,6 +881,7 @@
           for (const v of videos) { v.muted = false; try { v.volume = 1; } catch (e) {} }
           wasMutedByUs = false;
         }
+        delete document.documentElement.dataset.ariAd;
         showAdBadge(false);
       }
       reportCounts();
@@ -887,6 +891,7 @@
     if (twitchTimer) { clearInterval(twitchTimer); twitchTimer = null; }
     removeTwitchOverlayFix();
     showAdBadge(false);
+    delete document.documentElement.dataset.ariAd;
     if (wasMutedByUs) {
       for (const v of deepQueryAll("video")) { v.muted = false; try { v.volume = 1; } catch (e) {} }
       wasMutedByUs = false;

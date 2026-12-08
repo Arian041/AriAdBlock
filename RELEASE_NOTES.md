@@ -1,3 +1,18 @@
+# AriAdblock v1.4.1 — « Fix voile noir Twitch »
+
+Analyse approfondie de TwitchAdSolutions (issues.md : « Long black screen during ads »)
+et des alternatives (TTV Ad Mute, ttv_adEraser, Purple AdBlock) :
+
+- **Cause du voile noir** : mélanger la variante `player=embed` avec la playlist média
+  fait écran noir (le player perd ses segments). Corrigé : la variante propre n'est
+  demandée que pour la playlist **MASTER** (`EXT-X-STREAM-INF`) ; les playlists média
+  sont simplement strippées.
+- **Masquage total du voile** : pendant une pub détectée, `html[data-ari-ad]` neutralise
+  tout overlay du player (`opacity:0`, sans pointeur) — plus de voile noir visible.
+- Mute + badge conservés (fallback indétectable).
+
+---
+
 # AriAdblock v1.4.0 — « Intégration de TwitchAdSolutions (strip/vaft) »
 
 Port du projet communautaire **TwitchAdSolutions** (strip/vaft) dans le page-hook, actif uniquement sur Twitch avec le toggle ON :
